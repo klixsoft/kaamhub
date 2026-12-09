@@ -31,7 +31,7 @@ const columns: TableColumn<MemberRow>[] = [
       </div>
     ),
   },
-  { id: "role", header: "Role", cell: (row) => <RoleBadge role={row.role} /> },
+  { id: "role", header: "Role", cell: (row) => <RoleBadge name={row.roleName} kind={row.roleKind} /> },
   {
     id: "engagement",
     header: "Engagement",

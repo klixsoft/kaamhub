@@ -34,7 +34,7 @@ async function MemberWorkspace({ params, children }: { params: LayoutProps<"/peo
             <h1 className="text-xl font-semibold tracking-tight">{member.name}</h1>
             <p className="truncate text-sm text-muted-foreground">{member.profile?.designation?.name ?? member.email}</p>
             <div className="flex flex-wrap gap-1.5">
-              <RoleBadge role={member.role} />
+              <RoleBadge name={member.role.name} kind={member.role.kind} />
               <UserStatusBadge status={member.status} />
             </div>
           </div>

@@ -1,9 +1,9 @@
 import { Badge } from "@/components/ui/badge"
 import { USER_STATUS_LABELS, type UserStatus } from "@/config/domain"
-import { SYSTEM_ROLE_LABELS, type SystemRole } from "@/config/roles"
+import type { RoleKind } from "@/config/roles"
 
-export function RoleBadge({ role }: { role: SystemRole }) {
-  return <Badge variant={role === "freelancer" ? "outline" : "secondary"}>{SYSTEM_ROLE_LABELS[role]}</Badge>
+export function RoleBadge({ name, kind }: { name: string; kind: RoleKind }) {
+  return <Badge variant={kind === "freelancer" ? "outline" : "secondary"}>{name}</Badge>
 }
 
 export function UserStatusBadge({ status }: { status: UserStatus }) {

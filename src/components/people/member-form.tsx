@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { DatePicker } from "@/components/forms/date-picker"
 import { Input } from "@/components/ui/input"
 import { ENGAGEMENT_TYPE_LABELS, type EngagementType } from "@/config/domain"
-import { SYSTEM_ROLE_LABELS, type SystemRole } from "@/config/roles"
+import type { RoleKind } from "@/config/roles"
 import type { Option } from "@/lib/options"
 import { inviteMember, updateMember } from "@/server/modules/people/actions"
 
@@ -19,7 +19,7 @@ export interface MemberFormDefaults {
   userId: string
   name: string
   email: string
-  role: SystemRole
+  roleId: string
   engagementType: EngagementType
   employeeCode: string | null
   phone: string | null
@@ -31,10 +31,18 @@ export interface MemberFormDefaults {
   accessExpiresOn: string | null
 }
 
+export interface RoleChoice {
+  id: string
+  name: string
+  kind: RoleKind
+}
+
 interface MemberFormProps {
   defaults?: MemberFormDefaults
-  assignableRoles: SystemRole[]
+  assignableRoles: RoleChoice[]
 }
+
+const DEFAULT_ROLE_NAME = "Employee"
 
 const engagementOptions: Option[] = (Object.keys(ENGAGEMENT_TYPE_LABELS) as EngagementType[]).map((value) => ({
   value,
@@ -45,8 +53,10 @@ export function MemberForm({ defaults, assignableRoles }: MemberFormProps) {
   const router = useRouter()
   const isEdit = Boolean(defaults)
   const [state, submit] = useActionState(isEdit ? updateMember : inviteMember, null)
-  const roleOptions: Option[] = assignableRoles.map((value) => ({ value, label: SYSTEM_ROLE_LABELS[value] }))
-  const [role, setRole] = useState<Option | null>(roleOptions.find((option) => option.value === (defaults?.role ?? "employee")) ?? null)
+  const roleOptions: Option[] = assignableRoles.map((role) => ({ value: role.id, label: role.name }))
+  const initialRole = defaults ? assignableRoles.find((role) => role.id === defaults.roleId) : assignableRoles.find((role) => role.name === DEFAULT_ROLE_NAME)
+  const [role, setRole] = useState<Option | null>(roleOptions.find((option) => option.value === initialRole?.id) ?? null)
+  const selectedKind = assignableRoles.find((choice) => choice.id === role?.value)?.kind
   const errors = state && !state.ok ? state.fieldErrors : undefined
   const invalid = (field: string) => Boolean(errors?.[field]) || undefined
 
@@ -83,10 +93,10 @@ export function MemberForm({ defaults, assignableRoles }: MemberFormProps) {
               aria-invalid={invalid("email")}
             />
           </FormField>
-          <FormField id="role" label="System role" required errors={errors?.role}>
-            <OptionCombobox id="role" name="role" required options={roleOptions} value={role} onChange={setRole} invalid={invalid("role")} />
+          <FormField id="roleId" label="Role" required errors={errors?.roleId} description="Roles and what they allow are managed in Settings → Roles.">
+            <OptionCombobox id="roleId" name="roleId" required options={roleOptions} value={role} onChange={setRole} invalid={invalid("roleId")} />
           </FormField>
-          {role?.value === "freelancer" ? (
+          {selectedKind === "freelancer" ? (
             <FormField
               id="accessExpiresOn"
               label="Access expires on"

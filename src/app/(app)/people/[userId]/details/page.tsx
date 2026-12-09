@@ -4,8 +4,8 @@ import { Suspense } from "react"
 import { SectionHeading } from "@/components/layout/section-heading"
 import { MemberForm } from "@/components/people/member-form"
 import { Skeleton } from "@/components/ui/skeleton"
-import { INTERNAL_ROLES, isAssignableRole } from "@/config/roles"
 import { loadMemberContext } from "@/server/modules/people/context"
+import { assignableRoles } from "@/server/modules/roles/queries"
 import type { MemberDetail } from "@/server/modules/people/queries"
 
 export const metadata: Metadata = { title: "Details" }
@@ -17,7 +17,7 @@ function toDefaults(member: MemberDetail) {
     userId: member.id,
     name: member.name,
     email: member.email,
-    role: member.role,
+    roleId: member.role.id,
     engagementType: profile?.engagementType ?? "permanent",
     employeeCode: profile?.employeeCode ?? null,
     phone: profile?.phone ?? null,
@@ -34,7 +34,7 @@ async function MemberDetails({ params }: { params: PageProps<"/people/[userId]/d
   const { userId } = await params
   const { user, member, canEdit } = await loadMemberContext(userId)
   if (!canEdit) notFound()
-  return <MemberForm defaults={toDefaults(member)} assignableRoles={INTERNAL_ROLES.filter((role) => isAssignableRole(user.role, role))} />
+  return <MemberForm defaults={toDefaults(member)} assignableRoles={await assignableRoles(user.role)} />
 }
 
 export default function MemberDetailsPage({ params }: PageProps<"/people/[userId]/details">) {

@@ -26,7 +26,7 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/profile">["
     getGithubOAuthConfig(),
     listActiveSessions(user.id),
     searchParams,
-    user.role === "client" ? Promise.resolve([]) : lettersForRecipient(user.id, { includeRevoked: false }),
+    user.role.kind === "client" ? Promise.resolve([]) : lettersForRecipient(user.id, { includeRevoked: false }),
   ])
   const githubResult = typeof query.github === "string" ? query.github : null
   return (
@@ -36,11 +36,11 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/profile">["
           <CardTitle>{user.name}</CardTitle>
           <CardDescription className="flex flex-wrap items-center gap-2">
             {user.email}
-            <RoleBadge role={user.role} />
+            <RoleBadge name={user.role.name} kind={user.role.kind} />
           </CardDescription>
         </CardHeader>
       </Card>
-      {user.role !== "client" ? (
+      {user.role.kind !== "client" ? (
         <Card>
           <CardHeader>
             <CardTitle>My letters</CardTitle>
@@ -51,7 +51,7 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/profile">["
           </CardContent>
         </Card>
       ) : null}
-      {githubEnabled && user.role !== "client" ? (
+      {githubEnabled && user.role.kind !== "client" ? (
         <Card>
           <CardHeader>
             <CardTitle>GitHub</CardTitle>
