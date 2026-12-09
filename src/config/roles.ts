@@ -35,6 +35,7 @@ export const PERMISSIONS = [
   "people:write",
   "letters:manage",
   "time:read_all",
+  "leave:manage",
   "clients:read",
   "clients:write",
   "projects:read_all",
@@ -68,6 +69,11 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
       { key: "people:write", label: "Manage people", description: "Invite people, edit their details, change roles and deactivate accounts." },
       { key: "letters:manage", label: "Manage letters", description: "Issue, revoke and email letters, and edit letter templates." },
       { key: "time:read_all", label: "View everyone's time", description: "See time logged by anyone, not only their own." },
+      {
+        key: "leave:manage",
+        label: "Manage leave and attendance",
+        description: "Set leave types, holidays and the work week, adjust balances, decide any request, and see everyone's leave and attendance.",
+      },
     ],
   },
   {

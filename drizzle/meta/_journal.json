@@ -155,6 +155,13 @@
       "when": 1796809735481,
       "tag": "0021_custom_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796810551810,
+      "tag": "0022_leave_attendance",
+      "breakpoints": true
     }
   ]
 }

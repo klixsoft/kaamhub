@@ -6,6 +6,7 @@ import {
   SERVICE_STATUSES,
   TAX_KINDS,
 } from "@/config/finance"
+import { LEAVE_DAY_PARTS, LEAVE_STATUSES } from "@/config/leave"
 import { PROJECT_ROLES, ROLE_KINDS } from "@/config/roles"
 import {
   CLIENT_STATUSES,
@@ -46,3 +47,5 @@ export const billingCycleEnum = pgEnum("billing_cycle", BILLING_CYCLES)
 export const serviceStatusEnum = pgEnum("service_status", SERVICE_STATUSES)
 export const environmentKindEnum = pgEnum("environment_kind", ENVIRONMENT_KINDS)
 export const environmentHealthEnum = pgEnum("environment_health", ENVIRONMENT_HEALTH)
+export const leaveStatusEnum = pgEnum("leave_status", LEAVE_STATUSES)
+export const leaveDayPartEnum = pgEnum("leave_day_part", LEAVE_DAY_PARTS)

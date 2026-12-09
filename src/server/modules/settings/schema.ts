@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { GITHUB_PERMISSIONS, type GithubPermission } from "@/config/domain"
 import { CALENDARS, NUMBERING_SYSTEMS } from "@/config/finance"
+import { DEFAULT_WORK_DAYS } from "@/config/leave"
 import { DEFAULT_MODULES, type ModuleState } from "@/config/modules"
 import type { ProjectRole } from "@/config/roles"
 
@@ -83,6 +84,7 @@ export const moduleSettingsSchema = z.object({
   services: z.boolean(),
   environments: z.boolean().default(true),
   github: z.boolean(),
+  leave: z.boolean().default(true),
 }) satisfies z.ZodType<ModuleState>
 
 export const moduleSettingsFormSchema = z.object({
@@ -91,6 +93,7 @@ export const moduleSettingsFormSchema = z.object({
   services: z.stringbool(),
   environments: z.stringbool(),
   github: z.stringbool(),
+  leave: z.stringbool(),
 })
 
 export const emailSettingsSchema = z.object({
@@ -136,6 +139,12 @@ export const letterSettingsSchema = z.object({
 
 export type LetterSettings = z.infer<typeof letterSettingsSchema>
 
+export const leaveSettingsSchema = z.object({
+  workDays: z.array(z.number().int().min(0).max(6)).min(1).default([...DEFAULT_WORK_DAYS]),
+})
+
+export type LeaveSettings = z.infer<typeof leaveSettingsSchema>
+
 export const brandingSettingsSchema = z.object({ logoKey: z.string().default("") })
 
 export type BrandingSettings = z.infer<typeof brandingSettingsSchema>
@@ -175,6 +184,7 @@ export const SETTINGS_DEFAULTS = {
   githubApp: githubAppSettingsSchema.parse({}),
   letters: letterSettingsSchema.parse({}),
   branding: brandingSettingsSchema.parse({}),
+  leave: leaveSettingsSchema.parse({}),
 }
 
 export const SETTINGS_SCHEMAS = {
@@ -186,6 +196,7 @@ export const SETTINGS_SCHEMAS = {
   githubApp: githubAppSettingsSchema,
   letters: letterSettingsSchema,
   branding: brandingSettingsSchema,
+  leave: leaveSettingsSchema,
 }
 
 export type SettingsKey = keyof typeof SETTINGS_SCHEMAS
