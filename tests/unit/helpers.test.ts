@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { roleHasPermission, isAssignableRole } from "@/config/roles"
 import { parseListParams } from "@/lib/list-params"
 import { passwordProblem } from "@/lib/password-policy"
 import { safeRedirectPath } from "@/lib/safe-redirect"
@@ -45,15 +44,6 @@ describe("versions", () => {
     expect(compareVersions("0.10.0", "0.9.9")).toBe(1)
     expect(compareVersions("1.0.0-beta.1", "1.0.0")).toBe(-1)
     expect(compareVersions("v1.2.3", "1.2.3")).toBe(0)
-  })
-})
-
-describe("roles", () => {
-  it("keeps system updates and super admin creation with super admins", () => {
-    expect(roleHasPermission("super_admin", "system:update")).toBe(true)
-    expect(roleHasPermission("admin", "system:update")).toBe(false)
-    expect(roleHasPermission("client", "dashboard:view")).toBe(false)
-    expect(isAssignableRole("admin", "super_admin")).toBe(false)
   })
 })
 

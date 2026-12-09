@@ -5,14 +5,19 @@ import { consumeRateLimit } from "@/server/auth/rate-limit"
 import { createSession, listActiveSessions, revokeOwnedSession, revokeUserSessions, rotateSession } from "@/server/auth/session-store"
 import { readAccess } from "@/server/auth/cookies"
 import { db } from "@/server/db"
-import { authRateLimits, userSessions, users } from "@/server/db/schema"
+import { authRateLimits, roles, userSessions, users } from "@/server/db/schema"
 
 const meta = { ipAddress: "203.0.113.7", userAgent: "vitest" }
 const createdUsers: string[] = []
 
+async function roleId(kind: "member" | "freelancer") {
+  const [role] = await db.select({ id: roles.id }).from(roles).where(eq(roles.kind, kind)).limit(1)
+  return role.id
+}
+
 async function createUser(overrides: Partial<typeof users.$inferInsert> = {}) {
   const id = randomUUID()
-  await db.insert(users).values({ id, name: "Test Person", email: `${id}@test.invalid`, role: "employee", status: "active", ...overrides })
+  await db.insert(users).values({ id, name: "Test Person", email: `${id}@test.invalid`, roleId: await roleId("member"), status: "active", ...overrides })
   createdUsers.push(id)
   return id
 }
@@ -86,7 +91,7 @@ describe("session rotation", () => {
     await db.update(users).set({ status: "inactive" }).where(eq(users.id, userId))
     expect(await rotateSession(session.refresh ?? "", meta)).toBeNull()
 
-    const freelancer = await createUser({ role: "freelancer", accessExpiresAt: new Date(Date.now() - 1000) })
+    const freelancer = await createUser({ roleId: await roleId("freelancer"), accessExpiresAt: new Date(Date.now() - 1000) })
     const freelancerSession = await createSession(freelancer, meta)
     expect(await rotateSession(freelancerSession.refresh ?? "", meta)).toBeNull()
   })
