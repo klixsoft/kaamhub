@@ -5,18 +5,25 @@ import { forbidden, redirect } from "next/navigation"
 import { connection } from "next/server"
 import { cache } from "react"
 import type { UserStatus } from "@/config/domain"
-import { type Permission, roleHasPermission, type SystemRole } from "@/config/roles"
+import { hasPermission, type Permission, type RoleKind } from "@/config/roles"
 import { db } from "@/server/db"
-import { userSessions, users } from "@/server/db/schema"
+import { roles, userSessions, users } from "@/server/db/schema"
 import { isUserAccessAllowed } from "./access"
 import { ACCESS_COOKIE, readAccess } from "./cookies"
+
+export interface UserRole {
+  id: string
+  name: string
+  kind: RoleKind
+  permissions: Permission[]
+}
 
 export interface CurrentUser {
   id: string
   name: string
   email: string
   image: string | null
-  role: SystemRole
+  role: UserRole
   status: UserStatus
   githubUsername: string | null
 }
@@ -37,13 +44,14 @@ export const getCurrentSession = cache(async (): Promise<CurrentSession | null> 
       name: users.name,
       email: users.email,
       image: users.image,
-      role: users.role,
+      role: { id: roles.id, name: roles.name, kind: roles.kind, permissions: roles.permissions },
       status: users.status,
       accessExpiresAt: users.accessExpiresAt,
       githubUsername: users.githubUsername,
     })
     .from(userSessions)
     .innerJoin(users, eq(users.id, userSessions.userId))
+    .innerJoin(roles, eq(roles.id, users.roleId))
     .where(
       and(
         eq(userSessions.id, claims.sid),
@@ -70,7 +78,17 @@ export async function requireUser(): Promise<CurrentUser> {
 }
 
 export function can(user: Pick<CurrentUser, "role">, permission: Permission): boolean {
-  return roleHasPermission(user.role, permission)
+  return hasPermission(user.role, permission)
+}
+
+export function isClient(user: Pick<CurrentUser, "role">): boolean {
+  return user.role.kind === "client"
+}
+
+export async function requireSuperAdmin(): Promise<CurrentUser> {
+  const user = await requireUser()
+  if (user.role.kind !== "super_admin") forbidden()
+  return user
 }
 
 export async function requirePermission(permission: Permission): Promise<CurrentUser> {
