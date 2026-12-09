@@ -1,13 +1,13 @@
 import { Suspense } from "react"
+import { SectionNav, type SectionNavItem } from "@/components/layout/section-nav"
 import { ProjectStageBadge, ProjectStatusBadge } from "@/components/projects/badges"
-import { ProjectNav, type ProjectNavItem } from "@/components/projects/project-nav"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { ModuleState } from "@/config/modules"
 import type { ProjectAccess } from "@/server/modules/projects/access"
 import { loadProjectContext } from "@/server/modules/projects/context"
 import { getModules } from "@/server/modules/settings/queries"
 
-function navigationFor(base: string, access: ProjectAccess, modules: ModuleState): ProjectNavItem[] {
+function navigationFor(base: string, access: ProjectAccess, modules: ModuleState): SectionNavItem[] {
   const internal = !access.isClientViewer
   return [
     { href: base, label: "Overview", icon: "overview", exact: true },
@@ -39,7 +39,7 @@ async function ProjectWorkspace({ params, children }: { params: LayoutProps<"/pr
             {project.stageName ? <ProjectStageBadge stage={project.stageName} /> : null}
           </div>
         </header>
-        <ProjectNav items={navigationFor(`/projects/${project.id}`, access, modules)} />
+        <SectionNav label="Project sections" items={navigationFor(`/projects/${project.id}`, access, modules)} />
       </aside>
       <section className="flex min-w-0 flex-1 flex-col gap-6">{children}</section>
     </div>
