@@ -11,7 +11,6 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { homePathFor, navigationFor } from "@/config/navigation"
-import { SYSTEM_ROLE_LABELS } from "@/config/roles"
 import { requireUser } from "@/server/auth/session"
 import { getCompanyName, getModules } from "@/server/modules/settings/queries"
 import { SidebarHydrated } from "./focus-mode"
@@ -27,7 +26,7 @@ export async function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href={homePathFor(user.role)} />}>
+            <SidebarMenuButton size="lg" render={<Link href={homePathFor(user)} />}>
               <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <LayersIcon className="size-4" aria-hidden />
               </span>
@@ -37,10 +36,10 @@ export async function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain sections={navigationFor(user.role, modules)} />
+        <NavMain sections={navigationFor(user, modules)} />
       </SidebarContent>
       <SidebarFooter>
-        <UserMenu user={{ name: user.name, email: user.email, image: user.image, roleLabel: SYSTEM_ROLE_LABELS[user.role] }} />
+        <UserMenu user={{ name: user.name, email: user.email, image: user.image, roleLabel: user.role.name }} />
       </SidebarFooter>
       <SidebarRail />
       <SidebarHydrated />

@@ -1,8 +1,7 @@
 import type { ModuleKey, ModuleState } from "./modules"
-import type { Permission, SystemRole } from "./roles"
-import { roleHasPermission } from "./roles"
+import { hasPermission, type Permission, type RoleGrant } from "./roles"
 
-export const NAV_ICONS = ["dashboard", "projects", "timesheets", "invoices", "services", "people", "letters", "clients", "settings", "billing", "email", "github", "system"] as const
+export const NAV_ICONS = ["dashboard", "projects", "timesheets", "invoices", "services", "people", "letters", "clients", "settings", "billing", "email", "github", "system", "roles"] as const
 export type NavIcon = (typeof NAV_ICONS)[number]
 
 export interface NavItem {
@@ -12,6 +11,7 @@ export interface NavItem {
   permission?: Permission
   clientVisible?: boolean
   module?: ModuleKey
+  superAdminOnly?: boolean
 }
 
 export interface NavSection {
@@ -48,6 +48,7 @@ const NAVIGATION: NavSection[] = [
     items: [
       { title: "Settings", href: "/settings/general", icon: "settings", permission: "settings:manage" },
       { title: "Billing", href: "/settings/billing", icon: "billing", permission: "settings:manage", module: "invoices" },
+      { title: "Roles", href: "/settings/roles", icon: "roles", superAdminOnly: true },
       { title: "Email", href: "/settings/email", icon: "email", permission: "system:update" },
       { title: "GitHub", href: "/settings/github", icon: "github", permission: "github:manage", module: "github" },
       { title: "System", href: "/settings/system", icon: "system", permission: "system:update" },
@@ -55,17 +56,18 @@ const NAVIGATION: NavSection[] = [
   },
 ]
 
-export function navigationFor(role: SystemRole, modules: ModuleState): NavSection[] {
+export function navigationFor({ role }: { role: RoleGrant }, modules: ModuleState): NavSection[] {
   return NAVIGATION.map((section) => ({
     ...section,
     items: section.items.filter(
       (item) =>
         (!item.module || modules[item.module]) &&
-        (!item.permission || roleHasPermission(role, item.permission) || (role === "client" && item.clientVisible === true)),
+        (!item.superAdminOnly || role.kind === "super_admin") &&
+        (!item.permission || hasPermission(role, item.permission) || (role.kind === "client" && item.clientVisible === true)),
     ),
   })).filter((section) => section.items.length > 0)
 }
 
-export function homePathFor(role: SystemRole): string {
-  return roleHasPermission(role, "dashboard:view") ? "/dashboard" : "/projects"
+export function homePathFor({ role }: { role: RoleGrant }): string {
+  return hasPermission(role, "dashboard:view") ? "/dashboard" : "/projects"
 }

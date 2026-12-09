@@ -5,7 +5,7 @@ import { requireUser } from "@/server/auth/session"
 
 async function RedirectHome(): Promise<null> {
   const user = await requireUser()
-  redirect(homePathFor(user.role))
+  redirect(homePathFor(user))
 }
 
 export default function RootPage() {

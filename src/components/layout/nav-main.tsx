@@ -14,6 +14,7 @@ import {
   RepeatIcon,
   ServerCogIcon,
   SettingsIcon,
+  ShieldCheckIcon,
   UsersIcon,
 } from "lucide-react"
 import Link from "next/link"
@@ -43,6 +44,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   email: MailIcon,
   github: GitBranchIcon,
   system: ServerCogIcon,
+  roles: ShieldCheckIcon,
 }
 
 export function NavMain({ sections }: { sections: NavSection[] }) {
