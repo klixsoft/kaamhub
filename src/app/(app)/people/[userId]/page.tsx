@@ -1,91 +1,90 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import Link from "next/link"
 import { Suspense } from "react"
-import { PageHeader } from "@/components/layout/page-header"
-import { RoleBadge, UserStatusBadge } from "@/components/people/badges"
-import { MemberForm } from "@/components/people/member-form"
-import { IssueLetterDialog } from "@/components/letters/issue-letter-dialog"
-import { RecipientLetters } from "@/components/letters/recipient-letters"
-import { MemberStatusActions } from "@/components/people/member-status-actions"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { SectionHeading } from "@/components/layout/section-heading"
 import { Skeleton } from "@/components/ui/skeleton"
-import { INTERNAL_ROLES, isAssignableRole } from "@/config/roles"
+import { ENGAGEMENT_TYPE_LABELS } from "@/config/domain"
 import { todayIso } from "@/lib/dates"
-import { can, requirePermission } from "@/server/auth/session"
-import { lettersForRecipient, listTemplates } from "@/server/modules/letters/queries"
-import { getMember, type MemberDetail } from "@/server/modules/people/queries"
+import { formatMinutes } from "@/lib/duration"
+import { formatDate, formatDateTime } from "@/lib/format"
+import { loadMemberContext } from "@/server/modules/people/context"
+import { memberSummary } from "@/server/modules/people/record"
 
-export const metadata: Metadata = { title: "Member" }
+export const metadata: Metadata = { title: "Person" }
 
-function toDefaults(member: MemberDetail) {
-  const profile = member.profile
-  const asOption = (value: { id: string; name: string } | null | undefined) => (value ? { value: value.id, label: value.name } : null)
-  return {
-    userId: member.id,
-    name: member.name,
-    email: member.email,
-    role: member.role,
-    engagementType: profile?.engagementType ?? "permanent",
-    employeeCode: profile?.employeeCode ?? null,
-    phone: profile?.phone ?? null,
-    department: asOption(profile?.department),
-    designation: asOption(profile?.designation),
-    manager: asOption(profile?.manager),
-    joinedOn: profile?.joinedOn ?? null,
-    engagementEndsOn: profile?.engagementEndsOn ?? null,
-    accessExpiresOn: member.accessExpiresAt ? member.accessExpiresAt.toISOString().slice(0, 10) : null,
-  }
-}
-
-async function MemberDetails({ params }: { params: PageProps<"/people/[userId]">["params"] }) {
-  const [user, { userId }] = await Promise.all([requirePermission("people:read"), params])
-  const member = await getMember(userId)
-  if (!member) notFound()
-
-  const editable = can(user, "people:write") && isAssignableRole(user.role, member.role)
-  const canManageLetters = can(user, "letters:manage")
-  const [memberLetters, templates] = canManageLetters ? await Promise.all([lettersForRecipient(member.id, { includeRevoked: true }), listTemplates()]) : [[], []]
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <PageHeader
-      title={member.name}
-      subtitle={
-        <span className="flex flex-wrap items-center gap-2">
-          {member.email}
-          <RoleBadge role={member.role} />
-          <UserStatusBadge status={member.status} />
-          {member.githubUsername ? <span className="font-mono text-xs">@{member.githubUsername}</span> : null}
-        </span>
-      }
-      actions={editable && member.id !== user.id ? <MemberStatusActions userId={member.id} name={member.name} status={member.status} /> : null}
-      className="max-w-4xl"
-    >
-      {editable ? (
-        <MemberForm defaults={toDefaults(member)} assignableRoles={INTERNAL_ROLES.filter((role) => isAssignableRole(user.role, role))} />
-      ) : (
-        <p className="text-sm text-muted-foreground">You can view this profile but not edit it.</p>
-      )}
-      {canManageLetters ? (
-        <Card className="mt-6">
-          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1.5">
-              <CardTitle>Letters</CardTitle>
-              <CardDescription>Letters issued to {member.name}. They can download issued letters from their profile.</CardDescription>
-            </div>
-            <IssueLetterDialog templates={templates} recipient={{ value: member.id, label: member.name }} today={todayIso()} />
-          </CardHeader>
-          <CardContent>
-            <RecipientLetters letters={memberLetters} canManage emptyText="No letters issued yet." />
-          </CardContent>
-        </Card>
-      ) : null}
-    </PageHeader>
+    <div className="space-y-1">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-sm break-words">{children || "—"}</dd>
+    </div>
   )
 }
 
-export default function MemberPage({ params }: PageProps<"/people/[userId]">) {
+async function MemberOverview({ params }: { params: PageProps<"/people/[userId]">["params"] }) {
+  const { userId } = await params
+  const { user, member, canViewTime } = await loadMemberContext(userId)
+  const summary = await memberSummary(user, member.id, todayIso().slice(0, 7))
+  const profile = member.profile
+
+  const stats = [
+    { label: "Active projects", value: String(summary.activeProjects) },
+    { label: "Open cards", value: String(summary.openCards) },
+    ...(canViewTime ? [{ label: "Time this month", value: formatMinutes(summary.minutesThisMonth) }] : []),
+    { label: "Last active", value: summary.lastActiveAt ? formatDateTime(summary.lastActiveAt) : "Never signed in" },
+  ]
+
   return (
-    <Suspense fallback={<div className="p-6"><Skeleton className="h-[36rem] w-full max-w-4xl" /></div>}>
-      <MemberDetails params={params} />
-    </Suspense>
+    <>
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4">
+        {stats.map((stat) => (
+          <div key={stat.label} className="space-y-1 bg-card p-4">
+            <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+            <dd className="text-lg font-semibold tabular-nums">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section aria-labelledby="facts-heading" className="flex flex-col gap-4">
+        <h2 id="facts-heading" className="text-lg font-semibold tracking-tight">
+          Profile
+        </h2>
+        <dl className="grid gap-x-6 gap-y-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Fact label="Email">
+            <a href={`mailto:${member.email}`} className="hover:underline">
+              {member.email}
+            </a>
+          </Fact>
+          <Fact label="Phone">{profile?.phone}</Fact>
+          <Fact label="Employee code">{profile?.employeeCode}</Fact>
+          <Fact label="Department">{profile?.department?.name}</Fact>
+          <Fact label="Designation">{profile?.designation?.name}</Fact>
+          <Fact label="Reports to">
+            {profile?.manager ? (
+              <Link href={`/people/${profile.manager.id}`} className="hover:underline">
+                {profile.manager.name}
+              </Link>
+            ) : null}
+          </Fact>
+          <Fact label="Engagement">{profile?.engagementType ? ENGAGEMENT_TYPE_LABELS[profile.engagementType] : null}</Fact>
+          <Fact label="Joined on">{profile?.joinedOn ? formatDate(profile.joinedOn) : null}</Fact>
+          <Fact label="Engagement ends">{profile?.engagementEndsOn ? formatDate(profile.engagementEndsOn) : null}</Fact>
+          <Fact label="Access expires">{member.accessExpiresAt ? formatDate(member.accessExpiresAt) : null}</Fact>
+          <Fact label="GitHub">{member.githubUsername ? <span className="font-mono">@{member.githubUsername}</span> : "Not connected"}</Fact>
+          <Fact label="Account created">{formatDate(member.createdAt)}</Fact>
+        </dl>
+      </section>
+    </>
+  )
+}
+
+export default function MemberOverviewPage({ params }: PageProps<"/people/[userId]">) {
+  return (
+    <>
+      <SectionHeading title="Overview" description="Who this person is and what they are working on." />
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <MemberOverview params={params} />
+      </Suspense>
+    </>
   )
 }
