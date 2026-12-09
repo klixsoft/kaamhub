@@ -74,7 +74,7 @@ export function CommentComposer({ taskId, projectId, allowClientVisibility, isCl
               if (option) mention(option.label)
             }}
             placeholder="@ Mention someone"
-            className="h-8 w-48 text-xs"
+            className="w-56"
           />
         )}
         {allowClientVisibility && !isClientViewer ? (

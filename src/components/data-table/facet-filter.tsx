@@ -37,7 +37,7 @@ export function FacetFilter({ facet, selected, onChange }: FacetFilterProps) {
 
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" size="sm" className="h-8 border-dashed" />}>
+      <PopoverTrigger render={<Button variant="outline" className="border-dashed" />}>
         <PlusCircleIcon aria-hidden />
         {facet.title}
         {selected.length > 0 ? (

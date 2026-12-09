@@ -39,7 +39,7 @@ export function TableToolbar({ searchPlaceholder = "Search…", facets, actions,
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-1 flex-wrap items-center gap-2">
-        <InputGroup className="h-8 w-full sm:w-64">
+        <InputGroup className="w-full sm:w-64">
           <InputGroupAddon>
             <SearchIcon aria-hidden />
           </InputGroupAddon>
@@ -60,7 +60,7 @@ export function TableToolbar({ searchPlaceholder = "Search…", facets, actions,
           />
         ))}
         {hasActiveFilters ? (
-          <Button variant="ghost" size="sm" className="h-8" onClick={resetAll}>
+          <Button variant="ghost" onClick={resetAll}>
             Reset
             <XIcon aria-hidden />
           </Button>

@@ -23,7 +23,7 @@ export function SortableHeader({ columnId, label, sort, onSort }: SortableHeader
   }
 
   return (
-    <Button variant="ghost" size="sm" className="-ml-2 h-7" onClick={cycle} aria-label={`Sort by ${label}, currently ${ariaSort}`}>
+    <Button variant="ghost" size="sm" className="-ml-2 h-8" onClick={cycle} aria-label={`Sort by ${label}, currently ${ariaSort}`}>
       {label}
       <Icon className={active ? "" : "text-muted-foreground"} aria-hidden />
     </Button>

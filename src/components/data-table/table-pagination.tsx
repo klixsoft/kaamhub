@@ -29,7 +29,7 @@ export function TablePagination({ pagination, setParams }: TablePaginationProps)
             value={String(perPage)}
             onValueChange={(value) => setParams({ [LIST_PARAM_KEYS.perPage]: Number(value) === DEFAULT_PER_PAGE ? null : String(value) })}
           >
-            <SelectTrigger size="sm" className="w-18" aria-label="Rows per page">
+            <SelectTrigger className="w-20" aria-label="Rows per page">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -45,16 +45,16 @@ export function TablePagination({ pagination, setParams }: TablePaginationProps)
           Page {Math.min(page, pageCount)} of {pageCount}
         </span>
         <div className="flex items-center gap-1">
-          <Button variant="outline" size="icon-sm" onClick={() => goTo(1)} disabled={page <= 1} aria-label="First page">
+          <Button variant="outline" size="icon" onClick={() => goTo(1)} disabled={page <= 1} aria-label="First page">
             <ChevronsLeftIcon />
           </Button>
-          <Button variant="outline" size="icon-sm" onClick={() => goTo(page - 1)} disabled={page <= 1} aria-label="Previous page">
+          <Button variant="outline" size="icon" onClick={() => goTo(page - 1)} disabled={page <= 1} aria-label="Previous page">
             <ChevronLeftIcon />
           </Button>
-          <Button variant="outline" size="icon-sm" onClick={() => goTo(page + 1)} disabled={page >= pageCount} aria-label="Next page">
+          <Button variant="outline" size="icon" onClick={() => goTo(page + 1)} disabled={page >= pageCount} aria-label="Next page">
             <ChevronRightIcon />
           </Button>
-          <Button variant="outline" size="icon-sm" onClick={() => goTo(pageCount)} disabled={page >= pageCount} aria-label="Last page">
+          <Button variant="outline" size="icon" onClick={() => goTo(pageCount)} disabled={page >= pageCount} aria-label="Last page">
             <ChevronsRightIcon />
           </Button>
         </div>
