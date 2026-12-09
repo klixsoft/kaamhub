@@ -158,6 +158,8 @@ APP_BIND=0.0.0.0
 
 `APP_URL` must be exactly the address people type in the browser, including `http` or `https` and any port. Sign-in only works from that address.
 
+Set `TZ` to your company's time zone, for example `TZ=Asia/Kathmandu`. It decides when a new day starts for attendance, leave and timesheets, and the times shown for check-in and check-out. It defaults to UTC.
+
 ### 5. Start Nexus
 
 ```bash

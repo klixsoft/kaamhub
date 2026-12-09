@@ -4,7 +4,7 @@
 
 **The open-source workspace to run your business: projects, people, clients and billing in one place.**
 
-Projects and Kanban boards, employees and freelancers, clients with their own portal, invoicing with whatever taxes you need, and recurring billing for subscriptions and retainers. Built for agencies, consultancies, studios, IT companies and any team that delivers work for clients. Turn on only the modules you need. Self-hosted on your own server, updated in one click.
+Projects and Kanban boards, employees and freelancers, leave and attendance, clients with their own portal, invoicing with whatever taxes you need, and recurring billing for subscriptions and retainers. Built for agencies, consultancies, studios, IT companies and any team that delivers work for clients. Turn on only the modules you need. Self-hosted on your own server, updated in one click.
 
 [![CI](https://github.com/klixsoft/kaamhub/actions/workflows/ci.yml/badge.svg)](https://github.com/klixsoft/kaamhub/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/klixsoft/kaamhub?sort=semver)](https://github.com/klixsoft/kaamhub/releases)
@@ -34,7 +34,7 @@ Most service businesses run on a patchwork of tools: one for tasks, a spreadshee
 - **Clients see progress** on a read-only board without seeing your internal work, and receive invoices from the same place.
 - **Bill anywhere.** Add any taxes per invoice (percentage or fixed), with your own currency, fiscal year and numbering.
 - **Never miss a renewal.** Subscriptions, retainers and maintenance plans are billed on schedule and renewals are flagged before they expire.
-- **Only what you need.** Clients, invoices, recurring services and GitHub are modules you switch on or off.
+- **Only what you need.** Clients, invoices, recurring services, leave and attendance, and GitHub are modules you switch on or off.
 - **Your data stays on your server.** It is a single Docker Compose stack with PostgreSQL, so there is no per-seat pricing and no vendor lock-in.
 - **Built to be extended.** It is a clean, typed Next.js codebase with documented patterns, so your team can add what your company needs.
 
@@ -117,6 +117,13 @@ Most service businesses run on a patchwork of tools: one for tasks, a spreadshee
 - **Freelancer access expiry**: sign-in (and GitHub access, if enabled) stops automatically on the date you set
 - Deactivate or reactivate with one click; deactivation signs the person out everywhere immediately
 
+### Leave and attendance
+- Leave types with yearly allowances, carry-forward limits and paid or unpaid leave
+- Your own **work week** (Sunday to Friday by default) and **holiday calendar**; weekends and holidays are never charged
+- Full or half-day requests, checked against the balance, approved by the reporting manager or HR, with notifications and email
+- Team calendar of who is away, balance adjustments with a reason, and automatic carry-forward each January
+- Daily **check-in and check-out** with monthly attendance for each person and the whole team
+
 ### Company letters
 - Issue **offer letters, appointment letters, NDAs, experience letters and salary certificates** on your own letterhead
 - Upload your letterhead once as a full A4 image and set the top, bottom and side margins; long letters continue onto new pages with the letterhead repeated
@@ -137,7 +144,7 @@ Most service businesses run on a patchwork of tools: one for tasks, a spreadshee
 - A webhook keeps the repository list in sync
 
 ### Modules and categories
-- Switch **Clients**, **Invoices**, **Recurring services**, **Websites and environments** and **GitHub** on or off; disabled modules disappear from the app and their data is kept
+- Switch **Clients**, **Invoices**, **Recurring services**, **Websites and environments**, **Leave and attendance** and **GitHub** on or off; disabled modules disappear from the app and their data is kept
 - Your own **project categories**, **project stages** and **service types**
 - Generic project roles: **Manager**, **Member** and **Viewer**
 
@@ -303,6 +310,7 @@ Nexus starts with these roles:
 | View people | ✓ | ✓ | ✓ | ✓ | | | |
 | Manage people | ✓ | ✓ | ✓ | | | | |
 | Manage letters | ✓ | ✓ | ✓ | | | | |
+| Manage leave and attendance | ✓ | ✓ | ✓ | | | | |
 | View everyone's time | ✓ | ✓ | | | | | |
 | View clients | ✓ | ✓ | ✓ | ✓ | | | |
 | Manage clients | ✓ | ✓ | | | | | |
@@ -335,6 +343,7 @@ The list of permissions is defined in [`src/config/roles.ts`](src/config/roles.t
 | [Deployment](docs/deployment.md) | Docker Compose on a VPS, HTTPS, backups and updates |
 | [Invoicing and billing](docs/billing.md) | Billing settings, tax lines, invoice lifecycle and recurring services |
 | [Company letters](docs/letters.md) | Letterhead, margins, templates, placeholders and issuing letters |
+| [Leave and attendance](docs/leave.md) | Leave types, holidays, approvals, balances, carry-forward and check-in |
 | [GitHub integration](docs/github.md) | Optional module: creating the GitHub App and how access sync works |
 | [Contributing](CONTRIBUTING.md) | Workflow and code guidelines |
 | [Security](SECURITY.md) | Reporting vulnerabilities and the security model |
@@ -351,9 +360,9 @@ The list of permissions is defined in [`src/config/roles.ts`](src/config/roles.t
 - [x] **Company letters** on your letterhead (offer letter, contract, NDA, experience letter) with configurable page offsets
 - [x] **My letters** on employee profiles
 - [x] Time tracking and timesheets
-- [ ] Attendance and leave with configurable work weeks and holiday calendars
+- [x] Attendance and leave with configurable work weeks and holiday calendars
 - [x] Support requests from the client portal
-- [ ] Commits and pull requests linked to tasks
+- [x] Commits and pull requests linked to tasks
 - [ ] Two-factor authentication
 
 Have an idea? [Open a feature request](https://github.com/klixsoft/kaamhub/issues/new?template=feature_request.yml).
