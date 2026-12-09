@@ -6,7 +6,7 @@ import {
   SERVICE_STATUSES,
   TAX_KINDS,
 } from "@/config/finance"
-import { PROJECT_ROLES, SYSTEM_ROLES } from "@/config/roles"
+import { PROJECT_ROLES, ROLE_KINDS } from "@/config/roles"
 import {
   CLIENT_STATUSES,
   ENGAGEMENT_TYPES,
@@ -24,7 +24,7 @@ import {
   USER_STATUSES,
 } from "@/config/domain"
 
-export const systemRoleEnum = pgEnum("system_role", SYSTEM_ROLES)
+export const roleKindEnum = pgEnum("role_kind", ROLE_KINDS)
 export const userStatusEnum = pgEnum("user_status", USER_STATUSES)
 export const engagementTypeEnum = pgEnum("engagement_type", ENGAGEMENT_TYPES)
 export const clientStatusEnum = pgEnum("client_status", CLIENT_STATUSES)

@@ -1,6 +1,21 @@
-import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core"
-import { systemRoleEnum, userStatusEnum } from "./enums"
+import { boolean, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
+import type { Permission } from "@/config/roles"
+import { roleKindEnum, userStatusEnum } from "./enums"
 import { id, timestamps } from "./helpers"
+
+export const roles = pgTable(
+  "role",
+  {
+    id: id(),
+    name: text("name").notNull().unique(),
+    description: text("description"),
+    kind: roleKindEnum("kind").notNull(),
+    permissions: text("permissions").array().$type<Permission[]>().notNull().default([]),
+    isLocked: boolean("is_locked").notNull().default(false),
+    ...timestamps,
+  },
+  (table) => [index("role_kind_idx").on(table.kind)],
+)
 
 export const users = pgTable(
   "user",
@@ -9,7 +24,9 @@ export const users = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull().unique(),
     image: text("image"),
-    role: systemRoleEnum("role").notNull().default("employee"),
+    roleId: uuid("role_id")
+      .notNull()
+      .references(() => roles.id, { onDelete: "restrict" }),
     status: userStatusEnum("status").notNull().default("active"),
     accessExpiresAt: timestamp("access_expires_at", { withTimezone: true }),
     passwordHash: text("password_hash"),
@@ -17,7 +34,7 @@ export const users = pgTable(
     githubUserId: text("github_user_id").unique(),
     ...timestamps,
   },
-  (table) => [index("user_role_idx").on(table.role), index("user_status_idx").on(table.status)],
+  (table) => [index("user_role_idx").on(table.roleId), index("user_status_idx").on(table.status)],
 )
 
 export const userSessions = pgTable(

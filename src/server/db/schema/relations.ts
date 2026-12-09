@@ -1,12 +1,17 @@
 import { relations } from "drizzle-orm"
-import { userSessions, users } from "./auth"
+import { roles, userSessions, users } from "./auth"
 import { clientContacts, clients } from "./clients"
 import { githubAccessGrants, githubRepositories, projectRepositories } from "./github"
 import { departments, designations, memberProfiles } from "./people"
 import { invoiceItems, invoicePayments, invoices, invoiceTaxes, managedServices } from "./finance"
 import { boardColumns, projectEnvironments, projectMembers, projects, taskAssignees, tasks } from "./projects"
 
+export const rolesRelations = relations(roles, ({ many }) => ({
+  users: many(users),
+}))
+
 export const usersRelations = relations(users, ({ one, many }) => ({
+  role: one(roles, { fields: [users.roleId], references: [roles.id] }),
   profile: one(memberProfiles, { fields: [users.id], references: [memberProfiles.userId], relationName: "profile_user" }),
   sessions: many(userSessions),
   projectMemberships: many(projectMembers),
