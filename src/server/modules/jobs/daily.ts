@@ -1,14 +1,16 @@
 import "server-only"
-import { and, arrayContains, eq, inArray, ne, or } from "drizzle-orm"
+import { and, eq, inArray, ne, or } from "drizzle-orm"
 import { shiftDate, todayIso } from "@/lib/dates"
 import { formatDate } from "@/lib/format"
 import { deleteExpiredAuthRecords } from "@/server/auth/session-store"
 import { db } from "@/server/db"
-import { appSettings, managedServices, projectEnvironments, projects, roles, serviceCategories, users } from "@/server/db/schema"
+import { appSettings, managedServices, projectEnvironments, projects, serviceCategories, users } from "@/server/db/schema"
 import { logger } from "@/server/lib/logger"
 import { checkAllEnvironments } from "@/server/modules/environments/health"
+import { carryForwardLeave } from "@/server/modules/leave/carry-forward"
 import { generateDueServiceDrafts } from "@/server/modules/services/billing"
 import { sendMail } from "@/server/services/mailer"
+import { usersWithPermission } from "@/server/modules/roles/queries"
 import { isModuleEnabled } from "@/server/modules/settings/queries"
 
 const REMINDER_OFFSETS = [30, 7, 1] as const
@@ -68,8 +70,7 @@ async function sendRenewalReminders(today: string): Promise<number> {
   const admins = await db
     .select({ email: users.email })
     .from(users)
-    .innerJoin(roles, eq(roles.id, users.roleId))
-    .where(and(or(eq(roles.kind, "super_admin"), arrayContains(roles.permissions, ["settings:manage"])), eq(users.status, "active")))
+    .where(and(usersWithPermission("settings:manage"), eq(users.status, "active")))
   if (admins.length === 0) return 0
 
   await sendMail({
@@ -86,7 +87,8 @@ export async function runDailyJobs() {
   const firstRunToday = await claimDailyRun(today)
   const reminders = firstRunToday ? await sendRenewalReminders(today) : 0
   if (firstRunToday) await deleteExpiredAuthRecords()
+  const carriedForward = firstRunToday && (await isModuleEnabled("leave")) ? await carryForwardLeave(Number(today.slice(0, 4))) : 0
   const uptime = (await isModuleEnabled("environments")) ? await checkAllEnvironments() : { checked: 0, down: 0 }
-  logger.info("Daily jobs finished", { drafts, reminders, uptime, firstRunToday })
+  logger.info("Daily jobs finished", { drafts, reminders, uptime, carriedForward, firstRunToday })
   return { drafts, reminders, uptime }
 }

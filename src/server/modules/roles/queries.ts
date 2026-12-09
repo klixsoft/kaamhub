@@ -1,6 +1,6 @@
 import "server-only"
-import { asc, count, eq, inArray, ne } from "drizzle-orm"
-import { canAssignRole, type RoleGrant } from "@/config/roles"
+import { arrayContains, asc, count, eq, inArray, ne, or } from "drizzle-orm"
+import { canAssignRole, type Permission, type RoleGrant } from "@/config/roles"
 import { db } from "@/server/db"
 import { roles, users } from "@/server/db/schema"
 
@@ -12,6 +12,16 @@ export const internalUser = inArray(users.roleId, db.select({ id: roles.id }).fr
 
 export function usersWithRoleKind(kind: (typeof roles.kind.enumValues)[number]) {
   return inArray(users.roleId, db.select({ id: roles.id }).from(roles).where(eq(roles.kind, kind)))
+}
+
+export function usersWithPermission(permission: Permission) {
+  return inArray(
+    users.roleId,
+    db
+      .select({ id: roles.id })
+      .from(roles)
+      .where(or(eq(roles.kind, "super_admin"), arrayContains(roles.permissions, [permission]))),
+  )
 }
 
 export async function listRoles() {
