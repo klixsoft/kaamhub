@@ -68,7 +68,7 @@ Project-level checks (is this person a manager of this project?) use `requirePro
 
 ## Authorization
 
-- **System permissions** are mapped to roles in `src/config/roles.ts`. Use `requirePermission()` in pages and the `permission` option in actions.
+- **Permissions** are listed in `src/config/roles.ts`; roles live in the `role` table and each holds the permissions it grants. Super Admins have every permission. Use `requirePermission()` in pages and the `permission` option in actions, and `canAssignRole()` before giving someone a role.
 - **Project visibility** is a SQL condition (`projectVisibilityCondition`) added to every project query, so lists, counts and facets can never include projects the user cannot see.
 - **Clients** are scoped through `client_contact`; client viewers only receive tasks whose visibility is `client`.
 - The proxy (`src/proxy.ts`) refreshes the session and redirects visitors who are not signed in. It is not the security boundary: every page, route handler and action checks the session itself with `getCurrentUser()`.

@@ -2,7 +2,7 @@
 
 Nexus prints offer letters, appointment letters, NDAs, certificates and any other letter on your company letterhead, numbers them, emails them and keeps them on each person's profile.
 
-Open **Letters** in the sidebar. Super Admins, Admins and HR can manage letters.
+Open **Letters** in the sidebar. Anyone whose role has the **Manage letters** permission (Super Admin, Admin and HR to start with) can manage letters.
 
 ## 1. Set up the letterhead
 
@@ -80,7 +80,7 @@ Every issue, email and revocation is recorded in the audit log.
 
 | Role | Access |
 |---|---|
-| Super Admin, Admin, HR | All letters, templates and settings; issue, email and revoke |
+| Roles with **Manage letters** | All letters, templates and settings; issue, email and revoke |
 | Everyone else | Only their own issued letters, under **My profile → My letters** |
 
 Letter PDFs are served only to signed-in users with access; a person asking for someone else's letter gets "not found".

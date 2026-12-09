@@ -112,7 +112,7 @@ Most service businesses run on a patchwork of tools: one for tasks, a spreadshee
 
 ### People and freelancers
 - Invite employees and freelancers by email
-- Seven system roles: **Super Admin, Admin, HR, Project Manager, Employee, Freelancer, Client**
+- **Custom roles**: start from Super Admin, Admin, HR, Project Manager, Employee, Freelancer and Client, then rename, change or add your own
 - Department, designation, reporting manager, employee code, phone, joining date and contract end date
 - **Freelancer access expiry**: sign-in (and GitHub access, if enabled) stops automatically on the date you set
 - Deactivate or reactivate with one click; deactivation signs the person out everywhere immediately
@@ -293,26 +293,36 @@ Open **System** in the sidebar. When a new release is available, click **Update*
 
 ## Roles and permissions
 
-| Capability | Super Admin | Admin | HR | Project Manager | Employee | Freelancer | Client |
+Roles are yours to shape. Open **Settings → Roles** as a Super Admin to rename, change, copy or remove roles, or create your own (for example *QA Lead* or *Accountant*) by ticking the permissions it should have. Every change is recorded in the audit log.
+
+Nexus starts with these roles:
+
+| Permission | Super Admin | Admin | HR | Project Manager | Employee | Freelancer | Client |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Dashboard | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| See all projects | ✓ | ✓ | | | | | |
-| See assigned projects | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| See own company's projects (read-only) | | | | | | | ✓ |
-| Create projects | ✓ | ✓ | | ✓ | | | |
-| Manage any project | ✓ | ✓ | | | | | |
+| Dashboard and timesheets | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | View people | ✓ | ✓ | ✓ | ✓ | | | |
-| Invite and edit people | ✓ | ✓ | ✓ | | | | |
+| Manage people | ✓ | ✓ | ✓ | | | | |
+| Manage letters | ✓ | ✓ | ✓ | | | | |
+| View everyone's time | ✓ | ✓ | | | | | |
 | View clients | ✓ | ✓ | ✓ | ✓ | | | |
-| Edit clients | ✓ | ✓ | | | | | |
-| Invoices and services | ✓ | ✓ | | | | | |
-| See own company's issued invoices | | | | | | | ✓ |
-| Settings, billing and GitHub | ✓ | ✓ | | | | | |
-| System updates | ✓ | | | | | | |
+| Manage clients | ✓ | ✓ | | | | | |
+| View all projects | ✓ | ✓ | | | | | |
+| Create projects | ✓ | ✓ | | ✓ | | | |
+| Manage all projects | ✓ | ✓ | | | | | |
+| Link repositories | ✓ | ✓ | | ✓ | | | |
+| View and manage billing | ✓ | ✓ | | | | | |
+| Company settings, GitHub and account history | ✓ | ✓ | | | | | |
+| Roles, email, GitHub App and updates | ✓ | | | | | | |
+| Client portal: own company's projects and issued invoices | | | | | | | ✓ |
 
-Inside a project, the **project role** decides what someone can do: Managers manage the project and team, Members work on tasks, and Viewers are read-only. Anyone who is a Manager on a project can manage that project, whatever their system role.
+- **Super Admin** and **Client** are built in and cannot be changed. Super Admins always have every permission, and Nexus always keeps at least one active Super Admin.
+- Each role has a **type**: *Team member* or *Freelancer*. Freelancer roles can have an access expiry date.
+- Anyone who can manage people can only give out roles whose permissions they hold themselves, so an HR user cannot make someone an Admin, and cannot edit people who have more access than they do.
+- Everyone can see the projects they belong to.
 
-All permissions are defined in one file: [`src/config/roles.ts`](src/config/roles.ts).
+Inside a project, the **project role** decides what someone can do: Managers manage the project and team, Members work on tasks, and Viewers are read-only. Anyone who is a Manager on a project can manage that project, whatever their role.
+
+The list of permissions is defined in [`src/config/roles.ts`](src/config/roles.ts); which role has which is stored in the database.
 
 ---
 
