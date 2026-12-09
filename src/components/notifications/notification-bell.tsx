@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRightLeftIcon, AtSignIcon, BellIcon, CheckCheckIcon, LifeBuoyIcon, MessageSquareIcon, UserPlusIcon } from "lucide-react"
+import { ArrowRightLeftIcon, AtSignIcon, BellIcon, CalendarCheckIcon, CalendarClockIcon, CheckCheckIcon, LifeBuoyIcon, MessageSquareIcon, UserPlusIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
@@ -18,6 +18,8 @@ const ICONS: Record<NotificationKind, typeof BellIcon> = {
   client_comment: MessageSquareIcon,
   client_request: LifeBuoyIcon,
   request_update: ArrowRightLeftIcon,
+  leave_request: CalendarClockIcon,
+  leave_update: CalendarCheckIcon,
 }
 
 type Feed = Omit<NotificationFeed, "items"> & { items: Array<Omit<NotificationFeed["items"][number], "createdAt" | "readAt"> & { createdAt: string; readAt: string | null }> }
