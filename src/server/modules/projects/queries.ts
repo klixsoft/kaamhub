@@ -10,21 +10,7 @@ import {
 import { type Facet, type ListParams, type PageResult, toPageResult } from "@/lib/list-params"
 import type { CurrentUser } from "@/server/auth/session"
 import { db } from "@/server/db"
-import {
-  boardColumns,
-  clients,
-  githubAccessGrants,
-  githubRepositories,
-  memberProfiles,
-  designations,
-  projectCategories,
-  projectMembers,
-  projectStages,
-  projectRepositories,
-  projects,
-  tasks,
-  users,
-} from "@/server/db/schema"
+import { boardColumns, clients, designations, githubAccessGrants, githubRepositories, memberProfiles, projectCategories, projectMembers, projectRepositories, projects, projectStages, roles, tasks, users } from "@/server/db/schema"
 import { facetCounts, filterIdsIn, filterIn, orderFrom, pageWindow, searchAcross, totalCount } from "@/server/lib/query"
 import { projectVisibilityCondition } from "./access"
 
@@ -49,7 +35,7 @@ function projectConditions(user: CurrentUser, params: ProjectListParams, exclude
 }
 
 function taskProgress(user: CurrentUser) {
-  const clientFilter = user.role === "client" ? sql`and ${tasks.visibility} = 'client'` : sql``
+  const clientFilter = user.role.kind === "client" ? sql`and ${tasks.visibility} = 'client'` : sql``
   return {
     taskTotal: sql<number>`(select cast(count(*) as integer) from ${tasks} where ${tasks.projectId} = ${projects.id} ${clientFilter})`,
     taskDone: sql<number>`(select cast(count(*) as integer) from ${tasks} inner join ${boardColumns} on ${boardColumns.id} = ${tasks.columnId} where ${tasks.projectId} = ${projects.id} and ${boardColumns.isDone} ${clientFilter})`,
@@ -182,7 +168,7 @@ export async function listProjectMembers(projectId: string) {
       name: users.name,
       email: users.email,
       image: users.image,
-      systemRole: users.role,
+      roleKind: roles.kind,
       status: users.status,
       githubUsername: users.githubUsername,
       role: projectMembers.role,

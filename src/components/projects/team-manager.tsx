@@ -105,7 +105,7 @@ export function TeamManager({ projectId, members, canManage }: { projectId: stri
                   </Link>
                   <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {member.designation ?? member.email}
-                    {member.systemRole === "freelancer" ? <Badge variant="outline">Freelancer</Badge> : null}
+                    {member.roleKind === "freelancer" ? <Badge variant="outline">Freelancer</Badge> : null}
                     {member.githubUsername ? (
                       <span className="font-mono">@{member.githubUsername}</span>
                     ) : (

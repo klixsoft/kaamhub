@@ -7,7 +7,7 @@ import { clientContacts, projectMembers, projects } from "@/server/db/schema"
 
 export function projectVisibilityCondition(user: CurrentUser): SQL | undefined {
   if (can(user, "projects:read_all")) return undefined
-  if (user.role === "client") {
+  if (user.role.kind === "client") {
     return exists(
       db
         .select({ one: clientContacts.userId })
@@ -42,7 +42,7 @@ export async function resolveProjectAccess(user: CurrentUser, projectId: string)
   if (!row) return null
 
   const readAll = can(user, "projects:read_all")
-  const isClientViewer = user.role === "client" && row.contactUserId !== null
+  const isClientViewer = user.role.kind === "client" && row.contactUserId !== null
   if (!readAll && !row.memberRole && !isClientViewer) return null
 
   const canManage = can(user, "projects:manage_all") || row.memberRole === "manager"

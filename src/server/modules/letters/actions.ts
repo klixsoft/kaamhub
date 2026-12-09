@@ -8,6 +8,7 @@ import { STARTER_LETTER_TEMPLATES } from "@/config/letter-templates"
 import { formatDate } from "@/lib/format"
 import { fillPlaceholders, placeholdersIn } from "@/lib/letter-placeholders"
 import { db } from "@/server/db"
+import { internalUser } from "@/server/modules/roles/queries"
 import { letters, letterTemplates, users } from "@/server/db/schema"
 import { action, formAction } from "@/server/lib/action"
 import { AppError, notFoundError } from "@/server/lib/errors"
@@ -115,8 +116,8 @@ export const issueLetter = action({
   schema: issueLetterSchema,
   permission: "letters:manage",
   handler: async (input, { user }) => {
-    const [recipient] = await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.id, input.recipientId)).limit(1)
-    if (!recipient || recipient.role === "client") throw notFoundError("Person")
+    const [recipient] = await db.select({ id: users.id }).from(users).where(and(eq(users.id, input.recipientId), internalUser)).limit(1)
+    if (!recipient) throw notFoundError("Person")
 
     const [settings, layout] = await Promise.all([getSettings("letters"), currentLayout()])
     const letter = await db.transaction(async (tx) => {

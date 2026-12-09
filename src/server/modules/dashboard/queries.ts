@@ -1,7 +1,8 @@
 import "server-only"
-import { and, asc, count, eq, gte, isNotNull, lte, ne, notInArray } from "drizzle-orm"
+import { and, asc, count, eq, gte, isNotNull, lte, notInArray } from "drizzle-orm"
 import { type CurrentUser, can } from "@/server/auth/session"
 import { db } from "@/server/db"
+import { internalUser } from "@/server/modules/roles/queries"
 import { boardColumns, projects, taskAssignees, tasks, users } from "@/server/db/schema"
 import { shiftDate, todayIso } from "@/lib/dates"
 import { upcomingEnvironmentRenewals } from "@/server/modules/environments/queries"
@@ -66,7 +67,7 @@ export async function getExpiringAccess(user: CurrentUser) {
     .from(users)
     .where(
       and(
-        ne(users.role, "client"),
+        internalUser,
         eq(users.status, "active"),
         gte(users.accessExpiresAt, now),
         lte(users.accessExpiresAt, new Date(now.getTime() + 14 * DAY_MS)),

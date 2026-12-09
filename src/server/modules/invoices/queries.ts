@@ -73,7 +73,7 @@ export async function invoiceFacets(user: CurrentUser, params: InvoiceListParams
       .where(invoiceConditions(user, params, "status"))
       .groupBy(invoices.status),
   )
-  const visibleStatuses = user.role === "client" ? INVOICE_STATUSES.filter((status) => status !== "draft") : INVOICE_STATUSES
+  const visibleStatuses = user.role.kind === "client" ? INVOICE_STATUSES.filter((status) => status !== "draft") : INVOICE_STATUSES
   return [
     {
       key: "status",

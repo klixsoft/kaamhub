@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, gte, lte, sql } from "drizzle-orm"
 import { shiftDate } from "@/lib/dates"
 import { type Facet, type ListParams, type PageResult, toPageResult } from "@/lib/list-params"
 import { db } from "@/server/db"
+import { internalUser } from "@/server/modules/roles/queries"
 import { projects, tasks, timeEntries, users } from "@/server/db/schema"
 import { facetCounts, filterIdsIn, orderFrom, pageWindow, searchAcross, totalCount } from "@/server/lib/query"
 
@@ -145,6 +146,6 @@ export async function projectTimeFacets(projectId: string, params: TimeListParam
 }
 
 export async function timesheetPeople() {
-  return db.select({ id: users.id, name: users.name }).from(users).where(sql`${users.role} <> 'client'`).orderBy(asc(users.name))
+  return db.select({ id: users.id, name: users.name }).from(users).where(internalUser).orderBy(asc(users.name))
 }
 

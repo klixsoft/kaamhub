@@ -6,7 +6,7 @@ import { clientContacts, invoices } from "@/server/db/schema"
 
 export function invoiceVisibilityCondition(user: CurrentUser): SQL | undefined {
   if (can(user, "finance:read")) return undefined
-  if (user.role === "client") {
+  if (user.role.kind === "client") {
     return and(
       ne(invoices.status, "draft"),
       exists(
@@ -21,5 +21,5 @@ export function invoiceVisibilityCondition(user: CurrentUser): SQL | undefined {
 }
 
 export function canSeeInvoices(user: CurrentUser): boolean {
-  return can(user, "finance:read") || user.role === "client"
+  return can(user, "finance:read") || user.role.kind === "client"
 }

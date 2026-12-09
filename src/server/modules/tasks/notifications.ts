@@ -49,7 +49,7 @@ export async function notifyComment(taskId: string, body: string, author: Curren
   ])
 
   const mentioned = new Set(mentionedIn(body, members))
-  const fromClient = author.role === "client"
+  const fromClient = author.role.kind === "client"
   const followers = new Set(assignees.map((row) => row.id))
   if (fromClient) for (const member of members) if (member.role === "manager") followers.add(member.id)
   for (const id of mentioned) followers.delete(id)

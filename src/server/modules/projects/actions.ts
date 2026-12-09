@@ -7,7 +7,7 @@ import { z } from "zod"
 import { DEFAULT_BOARD_COLUMNS } from "@/config/domain"
 import { can } from "@/server/auth/session"
 import { db } from "@/server/db"
-import { boardColumns, clients, projectMembers, projectRepositories, projects, users } from "@/server/db/schema"
+import { boardColumns, clients, projectMembers, projectRepositories, projects, roles, users } from "@/server/db/schema"
 import { action, formAction } from "@/server/lib/action"
 import { AppError, forbiddenError, notFoundError } from "@/server/lib/errors"
 import { syncProjectGithubAccess } from "@/server/modules/github/access-sync"
@@ -40,8 +40,13 @@ async function assertClientExists(clientId: string | null | undefined) {
 }
 
 async function assertInternalActiveUser(userId: string) {
-  const [target] = await db.select({ role: users.role, status: users.status }).from(users).where(eq(users.id, userId)).limit(1)
-  if (!target || target.role === "client") throw new AppError("Only internal team members can join a project.")
+  const [target] = await db
+    .select({ kind: roles.kind, status: users.status })
+    .from(users)
+    .innerJoin(roles, eq(roles.id, users.roleId))
+    .where(eq(users.id, userId))
+    .limit(1)
+  if (!target || target.kind === "client") throw new AppError("Only internal team members can join a project.")
   if (target.status !== "active") throw new AppError("This person's account is inactive.")
 }
 
@@ -119,7 +124,7 @@ export const removeProjectMember = action({
 })
 
 function requireGithubManager(user: Parameters<typeof can>[0]) {
-  if (!can(user, "github:manage") && user.role !== "project_manager") throw forbiddenError()
+  if (!can(user, "github:manage") && !can(user, "repositories:link")) throw forbiddenError()
 }
 
 export const linkRepository = formAction({

@@ -5,7 +5,7 @@ import type { CurrentUser } from "@/server/auth/session"
 import { db } from "@/server/db"
 import { taskDevelopment } from "@/server/modules/github/card-links"
 import { taskTime } from "@/server/modules/time/queries"
-import { boardColumns, projects, taskActivities, taskAssignees, taskAttachments, taskChecklistItems, taskComments, tasks, users } from "@/server/db/schema"
+import { boardColumns, projects, roles, taskActivities, taskAssignees, taskAttachments, taskChecklistItems, taskComments, tasks, users } from "@/server/db/schema"
 import { resolveTaskAccess } from "./access"
 import type { TaskActivityAction } from "./activity"
 
@@ -63,10 +63,11 @@ export async function getTaskDetail(user: CurrentUser, taskId: string) {
         authorId: taskComments.authorId,
         authorName: users.name,
         authorImage: users.image,
-        authorRole: users.role,
+        authorRole: roles.kind,
       })
       .from(taskComments)
       .leftJoin(users, eq(users.id, taskComments.authorId))
+      .leftJoin(roles, eq(roles.id, users.roleId))
       .where(and(eq(taskComments.taskId, taskId), clientOnly ? eq(taskComments.visibility, "client") : undefined))
       .orderBy(desc(taskComments.createdAt)),
     db

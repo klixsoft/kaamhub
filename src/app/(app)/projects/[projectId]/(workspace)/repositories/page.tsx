@@ -18,7 +18,7 @@ async function Repositories({ params }: { params: PageProps<"/projects/[projectI
   await requireModule("github")
   if (access.isClientViewer) notFound()
   const repositories = await listProjectRepositories(project.id)
-  const canLink = access.canManage && (can(user, "github:manage") || user.role === "project_manager")
+  const canLink = access.canManage && (can(user, "github:manage") || can(user, "repositories:link"))
 
   return (
     <RepositoryManager

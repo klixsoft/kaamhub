@@ -1,10 +1,10 @@
 import "server-only"
-import { and, eq, inArray, ne, or } from "drizzle-orm"
+import { and, arrayContains, eq, inArray, ne, or } from "drizzle-orm"
 import { shiftDate, todayIso } from "@/lib/dates"
 import { formatDate } from "@/lib/format"
 import { deleteExpiredAuthRecords } from "@/server/auth/session-store"
 import { db } from "@/server/db"
-import { appSettings, managedServices, projectEnvironments, projects, serviceCategories, users } from "@/server/db/schema"
+import { appSettings, managedServices, projectEnvironments, projects, roles, serviceCategories, users } from "@/server/db/schema"
 import { logger } from "@/server/lib/logger"
 import { checkAllEnvironments } from "@/server/modules/environments/health"
 import { generateDueServiceDrafts } from "@/server/modules/services/billing"
@@ -68,7 +68,8 @@ async function sendRenewalReminders(today: string): Promise<number> {
   const admins = await db
     .select({ email: users.email })
     .from(users)
-    .where(and(inArray(users.role, ["super_admin", "admin"]), eq(users.status, "active")))
+    .innerJoin(roles, eq(roles.id, users.roleId))
+    .where(and(or(eq(roles.kind, "super_admin"), arrayContains(roles.permissions, ["settings:manage"])), eq(users.status, "active")))
   if (admins.length === 0) return 0
 
   await sendMail({
