@@ -1,6 +1,6 @@
 # Company letters
 
-KaamHub prints offer letters, appointment letters, NDAs, certificates and any other letter on your company letterhead, numbers them, emails them and keeps them on each person's profile.
+Nexus prints offer letters, appointment letters, NDAs, certificates and any other letter on your company letterhead, numbers them, emails them and keeps them on each person's profile.
 
 Open **Letters** in the sidebar. Super Admins, Admins and HR can manage letters.
 
@@ -25,7 +25,7 @@ Replacing the letterhead does not change letters issued earlier: each letter kee
 
 Open **Letters → Templates**. **Add starter templates** creates five drafts to adapt: Offer letter, Appointment letter, Non-disclosure agreement, Experience letter and Salary certificate. Review them with your lawyer or HR advisor before using them; they are starting points, not legal advice.
 
-Each template has a name (only shown inside KaamHub), a heading printed on the letter and the letter text.
+Each template has a name (only shown inside Nexus), a heading printed on the letter and the letter text.
 
 ### Formatting
 
@@ -62,7 +62,7 @@ Click **Issue letter**, either on **Letters** or on a person's page under **Peop
 3. Check the heading, date and text. You can edit the text for this one letter without changing the template.
 4. Leave **Email the PDF** on to send it to the person, then click **Issue letter**.
 
-The letter gets the next number and is listed on **Letters**, on the person's page and under **My profile → My letters** for the person. KaamHub refuses to issue a letter while any placeholder is still unfilled.
+The letter gets the next number and is listed on **Letters**, on the person's page and under **My profile → My letters** for the person. Nexus refuses to issue a letter while any placeholder is still unfilled.
 
 Letters can be issued to employees and freelancers, including inactive people, for example for an experience letter after they leave. Clients cannot receive letters.
 

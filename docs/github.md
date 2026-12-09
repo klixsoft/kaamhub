@@ -2,7 +2,7 @@
 
 GitHub is an optional module for software teams. Turn it on in **Settings → Modules**; until then it is hidden everywhere.
 
-KaamHub uses a **GitHub App** installed on your organisation. A GitHub App is safer than a personal access token: it has only the permissions you grant, is not tied to one person, and its tokens expire automatically.
+Nexus uses a **GitHub App** installed on your organisation. A GitHub App is safer than a personal access token: it has only the permissions you grant, is not tied to one person, and its tokens expire automatically.
 
 ## 1. Create the GitHub App
 
@@ -10,7 +10,7 @@ Go to **GitHub → Your organisation → Settings → Developer settings → Git
 
 | Field | Value |
 |---|---|
-| GitHub App name | e.g. `Acme KaamHub` |
+| GitHub App name | e.g. `Acme Nexus` |
 | Homepage URL | Your `APP_URL` |
 | Callback URL | `<APP_URL>/api/auth/callback/github` |
 | Expire user authorization tokens | Enabled |
@@ -46,7 +46,7 @@ Choose **Only on this account** for where the app can be installed, then create 
 
 ## 2. Collect the credentials
 
-Sign in to KaamHub as a Super Admin and open **GitHub** in the sidebar. The **GitHub App** card has a field for each value. From the app's page on GitHub, copy:
+Sign in to Nexus as a Super Admin and open **GitHub** in the sidebar. The **GitHub App** card has a field for each value. From the app's page on GitHub, copy:
 
 - **App ID** → **App ID**
 - **Client ID** → **Client ID**

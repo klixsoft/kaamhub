@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve KaamHub.
+Thanks for helping improve Nexus.
 
 ## Getting started
 

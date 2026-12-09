@@ -1,6 +1,6 @@
 # Deployment
 
-KaamHub runs on any Linux VPS with Docker. A small server with 2 GB of RAM is a comfortable starting point.
+Nexus runs on any Linux VPS with Docker. A small server with 2 GB of RAM is a comfortable starting point.
 
 There are two ways to install it:
 
@@ -8,6 +8,8 @@ There are two ways to install it:
 - [Option 2: Docker Compose by hand](#option-2-docker-compose-by-hand) gives you full control, step by step.
 
 Both run the same published images and the same `docker-compose.yml`, so you can switch between them later.
+
+> Nexus was previously called KaamHub. Image names, the install directory (`/opt/kaamhub`), the Compose project name, the default database name and the `KAAMHUB_*` installer variables keep the old name, so existing installations and their data volumes are untouched.
 
 ## Images
 
@@ -29,9 +31,9 @@ The application image runs as an unprivileged user (UID 1001), stores uploaded d
 | Service | Image | Purpose | Data | Host ports |
 |---|---|---|---|---|
 | `db` | `postgres:17-alpine` | PostgreSQL database | `db-data` volume | None |
-| `app` | `ghcr.io/klixsoft/kaamhub` | KaamHub itself | `app-storage` volume (documents) | `APP_BIND:APP_PORT`, by default `127.0.0.1:3000` |
+| `app` | `ghcr.io/klixsoft/kaamhub` | Nexus itself | `app-storage` volume (documents) | `APP_BIND:APP_PORT`, by default `127.0.0.1:3000` |
 | `updater` | `ghcr.io/klixsoft/kaamhub-updater` | Updates the app when an admin clicks **Update**, and calls the scheduled job every hour | None | None |
-| `caddy` | `caddy:2-alpine` | Optional (`https` profile). Serves KaamHub on your domain with automatic HTTPS certificates | `caddy-data`, `caddy-config` volumes | `80`, `443` |
+| `caddy` | `caddy:2-alpine` | Optional (`https` profile). Serves Nexus on your domain with automatic HTTPS certificates | `caddy-data`, `caddy-config` volumes | `80`, `443` |
 
 All services share a private network. The database and the updater are never published on a host port.
 
@@ -65,7 +67,7 @@ To install from a fork, set `KAAMHUB_REPOSITORY=owner/repo` before running the s
 
 ### After installing
 
-The installer writes the server settings to `/opt/kaamhub/.env`. Email and GitHub are set up inside KaamHub afterwards; see [Email](#email) and [GitHub](#github). If you change `.env` later, apply it with:
+The installer writes the server settings to `/opt/kaamhub/.env`. Email and GitHub are set up inside Nexus afterwards; see [Email](#email) and [GitHub](#github). If you change `.env` later, apply it with:
 
 ```bash
 cd /opt/kaamhub && docker compose up -d
@@ -75,7 +77,7 @@ cd /opt/kaamhub && docker compose up -d
 
 Run these commands as root, or as a user in the `docker` group.
 
-### 1. Create a folder for KaamHub
+### 1. Create a folder for Nexus
 
 Everything for this installation lives in one folder: the Compose file, the Caddy configuration and your `.env`.
 
@@ -107,7 +109,7 @@ curl -fsSL "https://raw.githubusercontent.com/klixsoft/kaamhub/${KAAMHUB_VERSION
 
 ### 3. Generate the secrets
 
-KaamHub needs three secrets. Run each command and paste its output into the matching line of `.env`:
+Nexus needs three secrets. Run each command and paste its output into the matching line of `.env`:
 
 | Variable | Command |
 |---|---|
@@ -123,7 +125,7 @@ sed -i -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" -
 
 Keep a copy of `.env` somewhere safe. Without `ENCRYPTION_KEY`, saved credentials and the email and GitHub secrets cannot be read, and without `POSTGRES_PASSWORD` you cannot reach your database.
 
-### 4. Choose how people reach KaamHub
+### 4. Choose how people reach Nexus
 
 Set these lines in `.env` for one of the three setups.
 
@@ -136,7 +138,7 @@ APP_URL=https://hub.example.com
 APP_BIND=127.0.0.1
 ```
 
-**B. Behind a reverse proxy you already run** (Nginx, Traefik, Apache, Cloudflare Tunnel). KaamHub listens on `127.0.0.1:3000` and your proxy serves the domain; see [Your own reverse proxy](#your-own-reverse-proxy).
+**B. Behind a reverse proxy you already run** (Nginx, Traefik, Apache, Cloudflare Tunnel). Nexus listens on `127.0.0.1:3000` and your proxy serves the domain; see [Your own reverse proxy](#your-own-reverse-proxy).
 
 ```
 COMPOSE_PROFILES=
@@ -156,7 +158,7 @@ APP_BIND=0.0.0.0
 
 `APP_URL` must be exactly the address people type in the browser, including `http` or `https` and any port. Sign-in only works from that address.
 
-### 5. Start KaamHub
+### 5. Start Nexus
 
 ```bash
 docker compose pull
@@ -194,7 +196,7 @@ The GitHub integration is optional and is set up the same way, under **GitHub**;
 
 ## Environment variables
 
-`.env` holds only what the server needs before KaamHub starts: images, address, database and two secrets. Everything else, including email and GitHub, is configured by a Super Admin inside KaamHub and stored in the database, with passwords and keys encrypted.
+`.env` holds only what the server needs before Nexus starts: images, address, database and two secrets. Everything else, including email and GitHub, is configured by a Super Admin inside Nexus and stored in the database, with passwords and keys encrypted.
 
 Docker Compose reads `.env` to fill in `docker-compose.yml` and passes every line to the app container. After changing it, apply the change with:
 
@@ -218,7 +220,7 @@ Compose recreates only the containers whose settings changed.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `APP_URL` | Yes | None | The full address people open KaamHub at, for example `https://hub.example.com` or `http://203.0.113.10:3000`. Used in email links and for the GitHub callback. Session cookies are marked `Secure` when it starts with `https://` |
+| `APP_URL` | Yes | None | The full address people open Nexus at, for example `https://hub.example.com` or `http://203.0.113.10:3000`. Used in email links and for the GitHub callback. Session cookies are marked `Secure` when it starts with `https://` |
 | `COMPOSE_PROFILES` | No | Empty | Set to `https` to start the bundled Caddy server, which serves `DOMAIN` with automatic certificates. Leave empty when you use your own reverse proxy or no domain |
 | `DOMAIN` | With `https` profile | `localhost` | Domain name Caddy serves and requests a Let's Encrypt certificate for, without `https://`, for example `hub.example.com`. Its DNS A record must point to the server |
 | `APP_BIND` | No | `127.0.0.1` | Host address the app's port is opened on. `127.0.0.1` allows only Caddy or a reverse proxy on the same server to reach it. `0.0.0.0` opens it to the internet, needed only when you use no proxy |
@@ -266,7 +268,7 @@ You do not put these in `.env` when you use the provided `docker-compose.yml`:
 
 ## Email
 
-Open **Email** in the sidebar (Super Admin only). KaamHub sends invitations, password resets, invoices, letters, renewal reminders and notification emails (card assignments, mentions and client comments) through the SMTP server you enter here. The password is encrypted with `ENCRYPTION_KEY` before it is stored, and is never shown again; leave the field empty to keep it.
+Open **Email** in the sidebar (Super Admin only). Nexus sends invitations, password resets, invoices, letters, renewal reminders and notification emails (card assignments, mentions and client comments) through the SMTP server you enter here. The password is encrypted with `ENCRYPTION_KEY` before it is stored, and is never shown again; leave the field empty to keep it.
 
 | Field | Description |
 |---|---|
@@ -278,7 +280,7 @@ Open **Email** in the sidebar (Super Admin only). KaamHub sends invitations, pas
 | Sender name | Shown as the sender, for example your company name |
 | Sender address | An address your provider allows you to send from, for example `no-reply@example.com` |
 
-After saving, use **Send test** to check the settings. If the server refuses the message, KaamHub shows the reason.
+After saving, use **Send test** to check the settings. If the server refuses the message, Nexus shows the reason.
 
 Settings for common providers:
 
@@ -311,7 +313,7 @@ The private key, webhook secret and client secret are encrypted before they are 
 
 ### docker-compose.yml
 
-This is the `docker-compose.yml` shipped with KaamHub. Download it from the release you install rather than copying it from here, so it always matches the images.
+This is the `docker-compose.yml` shipped with Nexus. Download it from the release you install rather than copying it from here, so it always matches the images.
 
 ```yaml
 name: ${COMPOSE_PROJECT_NAME:-kaamhub}
@@ -393,7 +395,7 @@ networks:
 What each part does:
 
 - **`db`** runs PostgreSQL 17. Its data lives in the `db-data` volume, and `healthcheck` makes the app wait until the database accepts connections.
-- **`app`** runs KaamHub from `APP_IMAGE:APP_TAG`. `env_file: .env` passes all your settings to it; `DATABASE_URL` is added on top. Uploaded documents are kept in the `app-storage` volume. The app is published on `APP_BIND:APP_PORT`, `127.0.0.1:3000` by default.
+- **`app`** runs Nexus from `APP_IMAGE:APP_TAG`. `env_file: .env` passes all your settings to it; `DATABASE_URL` is added on top. Uploaded documents are kept in the `app-storage` volume. The app is published on `APP_BIND:APP_PORT`, `127.0.0.1:3000` by default.
 - **`updater`** gets the Docker socket and your folder (`./` mounted as `/stack`) so it can change `APP_TAG` in `.env` and restart the app when an admin clicks **Update**. It also calls the scheduled job every hour. It receives `SESSION_SECRET` to derive the same private tokens as the app, so neither needs a separate secret. It has no host port.
 - **`caddy`** only starts with `COMPOSE_PROFILES=https`. It serves `DOMAIN` on ports 80 and 443, gets certificates automatically and keeps them in the `caddy-data` volume.
 - **`volumes`** hold everything worth backing up: `db-data` and `app-storage`.
@@ -431,7 +433,7 @@ SESSION_SECRET=<openssl rand -hex 32>
 ENCRYPTION_KEY=<openssl rand -hex 32>
 ```
 
-That is the whole file. Email and GitHub are set up afterwards in KaamHub.
+That is the whole file. Email and GitHub are set up afterwards in Nexus.
 
 For your own reverse proxy instead of Caddy, change the HTTPS lines to `COMPOSE_PROFILES=` and `DOMAIN=` and keep `APP_URL` as your public address. For a server without a domain, also set `APP_BIND=0.0.0.0` and `APP_URL=http://<server-ip>:3000`.
 
@@ -491,7 +493,7 @@ server {
 
 ### Without a domain
 
-Set `APP_BIND=0.0.0.0` and `APP_URL=http://<server-ip>:3000`. This is fine for trying KaamHub, but use HTTPS for real data.
+Set `APP_BIND=0.0.0.0` and `APP_URL=http://<server-ip>:3000`. This is fine for trying Nexus, but use HTTPS for real data.
 
 ## Updating
 
@@ -560,7 +562,7 @@ Keep `.env` in a safe place too: `ENCRYPTION_KEY` is needed to read environment 
 
 ## Everyday commands
 
-Run these from the KaamHub folder, for example `/opt/kaamhub`.
+Run these from the Nexus folder, for example `/opt/kaamhub`.
 
 | Task | Command |
 |---|---|
@@ -582,7 +584,7 @@ Run these from the KaamHub folder, for example `/opt/kaamhub`.
 
 **The app restarts with `Invalid environment configuration`.** The log names each wrong value, for example a `SESSION_SECRET` shorter than 32 characters, a missing `ENCRYPTION_KEY` or an `APP_URL` without `http://` or `https://`. Check it with `docker compose logs app`.
 
-**Sign-in fails or you are sent back to the login page.** Open KaamHub at exactly `APP_URL`. When `APP_URL` starts with `https://`, the session cookie is only sent over HTTPS, so opening the site over `http` or by IP address cannot keep you signed in.
+**Sign-in fails or you are sent back to the login page.** Open Nexus at exactly `APP_URL`. When `APP_URL` starts with `https://`, the session cookie is only sent over HTTPS, so opening the site over `http` or by IP address cannot keep you signed in.
 
 **No HTTPS certificate.** Check that `COMPOSE_PROFILES=https`, that the domain's A record points to this server, and that ports 80 and 443 are open and not used by another web server. `docker compose logs caddy` shows the reason.
 

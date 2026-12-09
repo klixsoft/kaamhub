@@ -1,6 +1,6 @@
 # Architecture
 
-KaamHub is a single Next.js application. The UI and the server logic live in the same codebase; there is no separate API service.
+Nexus is a single Next.js application. The UI and the server logic live in the same codebase; there is no separate API service.
 
 ## Folder structure
 

@@ -12,7 +12,7 @@ Security fixes are released for the latest minor version. Use the System page or
 
 ## Security model
 
-- **Authentication**: email and password, built into KaamHub. Public sign-up is disabled; accounts are created by invitation. Passwords need at least 10 characters with mixed case and a number, and are hashed with scrypt. Sign-in errors never reveal whether an email exists, and take the same time either way.
+- **Authentication**: email and password, built into Nexus. Public sign-up is disabled; accounts are created by invitation. Passwords need at least 10 characters with mixed case and a number, and are hashed with scrypt. Sign-in errors never reveal whether an email exists, and take the same time either way.
 - **Sessions**: two HTTP-only, `SameSite=Lax` cookies, `Secure` with the `__Host-` prefix when `APP_URL` uses HTTPS:
   - a short-lived access cookie (15 minutes), encrypted and signed with iron-session using `SESSION_SECRET`;
   - a refresh token that is stored only as a SHA-256 hash, can be used once, and is replaced on every refresh. Reusing an old refresh token signs out that session, because it means the token may have been copied.

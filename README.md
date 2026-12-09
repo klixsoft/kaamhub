@@ -1,6 +1,6 @@
 <div align="center">
 
-# KaamHub
+# Nexus
 
 **The open-source workspace to run your business: projects, people, clients and billing in one place.**
 
@@ -18,17 +18,17 @@ curl -fsSL https://github.com/klixsoft/kaamhub/releases/latest/download/install.
 
 [Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Deploy](#deploy-on-your-own-server) · [Docs](#documentation) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
-![KaamHub project overview](docs/images/project-overview.png)
+![Nexus project overview](docs/images/project-overview.png)
 
 </div>
 
+> **Nexus was previously called KaamHub.** The GitHub repository, Docker images and install paths still use the old name (`klixsoft/kaamhub`, `ghcr.io/klixsoft/kaamhub`, `/opt/kaamhub`) until the repository is renamed. Existing installations keep working without any change.
+
 ---
 
-## Why KaamHub?
+## Why Nexus?
 
-*Kaam* (काम) means **work** in Nepali.
-
-Most service businesses run on a patchwork of tools: one for tasks, a spreadsheet for staff, email threads for client updates and another app for invoices. KaamHub puts the day-to-day running of the business in one place that you own:
+Most service businesses run on a patchwork of tools: one for tasks, a spreadsheet for staff, email threads for client updates and another app for invoices. Nexus puts the day-to-day running of the business in one place that you own:
 
 - **One source of truth** for projects, people, clients and code access.
 - **Clients see progress** on a read-only board without seeing your internal work, and receive invoices from the same place.
@@ -145,7 +145,7 @@ Most service businesses run on a patchwork of tools: one for tasks, a spreadshee
 - First-run setup screen that creates the first super admin
 - Company name, project code prefix, departments and designations
 - Audit log of invitations, role changes, project, repository and settings changes, and updates
-- **One-click updates**: KaamHub checks GitHub Releases and updates its own containers, similar to Dokploy
+- **One-click updates**: Nexus checks GitHub Releases and updates its own containers, similar to Dokploy
 
 ### Built for production
 - **Fast lists**: server-side search, facet filters with live counts, sorting and pagination
@@ -233,7 +233,7 @@ Full guide: [docs/development.md](docs/development.md)
 
 ## Deploy on your own server
 
-On any Linux VPS, one command installs Docker if needed, asks for your domain, generates all secrets and starts KaamHub with automatic HTTPS:
+On any Linux VPS, one command installs Docker if needed, asks for your domain, generates all secrets and starts Nexus with automatic HTTPS:
 
 ```bash
 curl -fsSL https://github.com/klixsoft/kaamhub/releases/latest/download/install.sh | sudo bash
@@ -245,7 +245,7 @@ The command always installs the latest release, with configuration files that ma
 
 ### Run with Docker Compose
 
-Prefer to set it up yourself? KaamHub publishes ready-made images for `linux/amd64` and `linux/arm64`:
+Prefer to set it up yourself? Nexus publishes ready-made images for `linux/amd64` and `linux/arm64`:
 
 | Image | Purpose |
 |---|---|
@@ -281,13 +281,13 @@ Open `APP_URL/setup` to create the first administrator. The stack runs PostgreSQ
 The [deployment guide](docs/deployment.md) explains every step in detail:
 
 - [generating the secrets](docs/deployment.md#3-generate-the-secrets) and [every environment variable](docs/deployment.md#environment-variables)
-- [domain with HTTPS, your own reverse proxy, or IP only](docs/deployment.md#4-choose-how-people-reach-kaamhub)
+- [domain with HTTPS, your own reverse proxy, or IP only](docs/deployment.md#4-choose-how-people-reach-nexus)
 - [using your own PostgreSQL](docs/deployment.md#use-your-own-postgresql), including Portainer, Dokploy and Coolify
 - [backups](docs/deployment.md#backups), [everyday commands](docs/deployment.md#everyday-commands) and [troubleshooting](docs/deployment.md#troubleshooting)
 
 ### Updating
 
-Open **System** in the sidebar. When a new release is available, click **Update**. KaamHub pulls the new image, restarts, applies migrations and reloads the page when it is back. You can also update manually with `docker compose pull && docker compose up -d`.
+Open **System** in the sidebar. When a new release is available, click **Update**. Nexus pulls the new image, restarts, applies migrations and reloads the page when it is back. You can also update manually with `docker compose pull && docker compose up -d`.
 
 ---
 
@@ -358,7 +358,7 @@ If you find a security issue, please report it privately as described in [SECURI
 
 ## License
 
-KaamHub is open-source software licensed under the [MIT License](LICENSE).
+Nexus is open-source software licensed under the [MIT License](LICENSE).
 
 <div align="center">
 <sub>Made in Nepal 🇳🇵 by <a href="https://github.com/klixsoft">Klixsoft</a> and contributors.</sub>

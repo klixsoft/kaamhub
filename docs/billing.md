@@ -1,8 +1,8 @@
 # Invoicing, taxes and managed services
 
-KaamHub invoices clients in any country. It does not assume any tax rules: you add the taxes each invoice needs, and administrators set the currency, numbering and document style once in **Billing** settings.
+Nexus invoices clients in any country. It does not assume any tax rules: you add the taxes each invoice needs, and administrators set the currency, numbering and document style once in **Billing** settings.
 
-> KaamHub is not certified by any tax authority. Some countries require registered billing software, real-time reporting or e-invoicing. Check your obligations with a local accountant.
+> Nexus is not certified by any tax authority. Some countries require registered billing software, real-time reporting or e-invoicing. Check your obligations with a local accountant.
 
 ## Billing settings
 
@@ -95,7 +95,7 @@ Numbers are `{prefix}{fiscal year}-{sequence}`. The sequence comes from an atomi
 | Starts in any other month | `INV-2026-27-0001` |
 | Bikram Sambat calendar | `INV-2083/84-0001` |
 
-If the currency changes after a draft was saved, KaamHub asks you to save the draft again before issuing.
+If the currency changes after a draft was saved, Nexus asks you to save the draft again before issuing.
 
 ## Recurring services
 
@@ -103,7 +103,7 @@ Open **Services** in the sidebar (the Recurring services module must be on). Eve
 
 For each service, choose the project (its client is billed) and record the type (from your own list in Settings), name, supplier, renewal date with the provider, amount before tax, billing cycle (monthly, quarterly, every 6 months or yearly) and the next billing date.
 
-- **Recurring drafts**: every day, KaamHub creates a draft invoice for each active service due within the configured lead time and moves its next billing date forward one cycle. Each billing period is invoiced only once, guaranteed by a database constraint.
+- **Recurring drafts**: every day, Nexus creates a draft invoice for each active service due within the configured lead time and moves its next billing date forward one cycle. Each billing period is invoiced only once, guaranteed by a database constraint.
 - **Taxes on recurring drafts**: drafts start without taxes. Add the taxes that apply while reviewing the draft, then issue it.
 - **Bill next period**: create the next draft immediately from the row menu on the Services page.
 - **Renewal reminders**: admins get an email 30, 7 and 1 day before a service expires with its provider, and the dashboard lists renewals due within 30 days.
