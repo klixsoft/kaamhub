@@ -42,6 +42,9 @@ else
   PROFILES=""
 fi
 
+TIME_ZONE="$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || echo UTC)"
+TIME_ZONE="$(ask "Company time zone, used for attendance and today's date" "${TIME_ZONE:-UTC}")"
+
 info "Downloading Nexus into ${INSTALL_DIR}"
 mkdir -p "$INSTALL_DIR"
 cd "$INSTALL_DIR"
@@ -60,6 +63,7 @@ DOMAIN=${DOMAIN}
 APP_BIND=$([ -n "$DOMAIN" ] && echo 127.0.0.1 || echo 0.0.0.0)
 APP_PORT=3000
 APP_URL=${APP_URL}
+TZ=${TIME_ZONE}
 POSTGRES_DB=kaamhub
 POSTGRES_USER=kaamhub
 POSTGRES_PASSWORD=$(secret 40)
