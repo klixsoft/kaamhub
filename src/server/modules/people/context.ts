@@ -1,7 +1,7 @@
 import "server-only"
 import { notFound } from "next/navigation"
 import { cache } from "react"
-import { isAssignableRole } from "@/config/roles"
+import { canAssignRole } from "@/config/roles"
 import { can, requirePermission } from "@/server/auth/session"
 import { getMember } from "./queries"
 
@@ -14,7 +14,7 @@ export const loadMemberContext = cache(async (userId: string) => {
     user,
     member,
     isSelf,
-    canEdit: can(user, "people:write") && isAssignableRole(user.role, member.role),
+    canEdit: can(user, "people:write") && canAssignRole(user.role, member.role),
     canViewTime: isSelf || can(user, "time:read_all"),
     canViewLetters: can(user, "letters:manage"),
     canViewRecord: can(user, "audit:read"),

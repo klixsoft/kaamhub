@@ -4,14 +4,14 @@ import { eq } from "drizzle-orm"
 import { after } from "next/server"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-import { isAssignableRole } from "@/config/roles"
 import { db } from "@/server/db"
 import { memberProfiles, users } from "@/server/db/schema"
 import { action, formAction } from "@/server/lib/action"
-import { AppError, forbiddenError, notFoundError } from "@/server/lib/errors"
+import { AppError } from "@/server/lib/errors"
 import { logger } from "@/server/lib/logger"
 import { recordAudit } from "@/server/services/audit"
 import { syncUserGithubAccess } from "@/server/modules/github/access-sync"
+import { assertAnotherSuperAdmin, requireAssignableRole, requireManageableMember } from "@/server/modules/roles/service"
 import { createAccount, revokeAllSessions, sendInvitation } from "./accounts"
 import { type MemberInput, memberSchema, memberStatusSchema } from "./schema"
 
@@ -28,8 +28,16 @@ function profileValues(input: MemberInput) {
   }
 }
 
-function accessExpiry(input: MemberInput): Date | null {
-  return input.role === "freelancer" && input.accessExpiresOn ? new Date(`${input.accessExpiresOn}T23:59:59`) : null
+type AssignedRole = Awaited<ReturnType<typeof requireAssignableRole>>
+
+function accessExpiry(input: MemberInput, role: AssignedRole): Date | null {
+  return role.kind === "freelancer" && input.accessExpiresOn ? new Date(`${input.accessExpiresOn}T23:59:59`) : null
+}
+
+function assertEngagementMatchesRole(input: MemberInput, role: AssignedRole) {
+  if (role.kind === "freelancer" && input.engagementType !== "freelancer") {
+    throw new AppError(`People with the ${role.name} role must use the Freelancer engagement type.`)
+  }
 }
 
 async function assertEmployeeCodeAvailable(code: string | null | undefined, userId?: string) {
@@ -45,10 +53,11 @@ export const inviteMember = formAction({
   schema: memberSchema,
   permission: "people:write",
   handler: async (input, { user }) => {
-    if (!isAssignableRole(user.role, input.role)) throw forbiddenError()
+    const role = await requireAssignableRole(user, input.roleId)
+    assertEngagementMatchesRole(input, role)
     await assertEmployeeCodeAvailable(input.employeeCode)
 
-    const account = await createAccount({ name: input.name, email: input.email, role: input.role, accessExpiresAt: accessExpiry(input) })
+    const account = await createAccount({ name: input.name, email: input.email, roleId: role.id, accessExpiresAt: accessExpiry(input, role) })
     await db.insert(memberProfiles).values({ userId: account.id, ...profileValues(input) })
 
     after(async () => {
@@ -58,7 +67,7 @@ export const inviteMember = formAction({
         logger.error("Failed to send invitation email", { error, userId: account.id })
       }
     })
-    await recordAudit({ actorId: user.id, action: "member.invited", entityType: "user", entityId: account.id, metadata: { role: input.role } })
+    await recordAudit({ actorId: user.id, action: "member.invited", entityType: "user", entityId: account.id, metadata: { role: role.name } })
     revalidatePath("/people")
     return { id: account.id }
   },
@@ -70,22 +79,24 @@ export const updateMember = formAction({
   schema: updateMemberSchema,
   permission: "people:write",
   handler: async ({ userId, ...input }, { user }) => {
-    const target = await db.query.users.findFirst({ where: (table, { eq: equals }) => equals(table.id, userId), columns: { role: true } })
-    if (!target || target.role === "client") throw notFoundError("Member")
-    if (!isAssignableRole(user.role, target.role) || !isAssignableRole(user.role, input.role)) throw forbiddenError()
-    if (userId === user.id && input.role !== user.role) throw new AppError("You cannot change your own role.", "FORBIDDEN")
+    const target = await requireManageableMember(user, userId)
+    const role = await requireAssignableRole(user, input.roleId)
+    const roleChanged = target.roleId !== role.id
+    if (userId === user.id && roleChanged) throw new AppError("You cannot change your own role.", "FORBIDDEN")
+    if (roleChanged && target.kind === "super_admin" && role.kind !== "super_admin") await assertAnotherSuperAdmin(userId)
+    assertEngagementMatchesRole(input, role)
     await assertEmployeeCodeAvailable(input.employeeCode, userId)
 
     await db.transaction(async (tx) => {
-      await tx.update(users).set({ name: input.name, role: input.role, accessExpiresAt: accessExpiry(input) }).where(eq(users.id, userId))
+      await tx.update(users).set({ name: input.name, roleId: role.id, accessExpiresAt: accessExpiry(input, role) }).where(eq(users.id, userId))
       await tx
         .insert(memberProfiles)
         .values({ userId, ...profileValues(input) })
         .onConflictDoUpdate({ target: memberProfiles.userId, set: profileValues(input) })
     })
 
-    if (target.role !== input.role) after(() => syncUserGithubAccess(userId))
-    await recordAudit({ actorId: user.id, action: "member.updated", entityType: "user", entityId: userId })
+    if (roleChanged) after(() => syncUserGithubAccess(userId))
+    await recordAudit({ actorId: user.id, action: "member.updated", entityType: "user", entityId: userId, metadata: roleChanged ? { role: role.name } : undefined })
     revalidatePath("/people")
     revalidatePath(`/people/${userId}`, "layout")
     return { id: userId }
@@ -97,9 +108,8 @@ export const setMemberStatus = action({
   permission: "people:write",
   handler: async ({ userId, status }, { user }) => {
     if (userId === user.id) throw new AppError("You cannot change your own status.", "FORBIDDEN")
-    const target = await db.query.users.findFirst({ where: (table, { eq: equals }) => equals(table.id, userId), columns: { role: true } })
-    if (!target) throw notFoundError("Member")
-    if (!isAssignableRole(user.role, target.role)) throw forbiddenError()
+    const target = await requireManageableMember(user, userId)
+    if (status === "inactive" && target.kind === "super_admin") await assertAnotherSuperAdmin(userId)
 
     await db.update(users).set({ status }).where(eq(users.id, userId))
     if (status === "inactive") await revokeAllSessions(userId)
@@ -116,11 +126,7 @@ export const resendInvitation = action({
   schema: z.object({ userId: z.string().min(1) }),
   permission: "people:write",
   handler: async ({ userId }, { user }) => {
-    const target = await db.query.users.findFirst({
-      where: (table, { eq: equals }) => equals(table.id, userId),
-      columns: { email: true, status: true },
-    })
-    if (!target) throw notFoundError("Member")
+    const target = await requireManageableMember(user, userId)
     if (target.status !== "active") throw new AppError("Activate this account before sending an invitation.")
     await sendInvitation(userId)
     await recordAudit({ actorId: user.id, action: "member.invitation_sent", entityType: "user", entityId: userId })
@@ -133,9 +139,7 @@ export const endMemberSessions = action({
   permission: "people:write",
   handler: async ({ userId }, { user }) => {
     if (userId === user.id) throw new AppError("Use your profile to sign out your own devices.", "FORBIDDEN")
-    const target = await db.query.users.findFirst({ where: (table, { eq: equals }) => equals(table.id, userId), columns: { role: true } })
-    if (!target) throw notFoundError("Member")
-    if (!isAssignableRole(user.role, target.role)) throw forbiddenError()
+    await requireManageableMember(user, userId)
 
     await revokeAllSessions(userId)
     await recordAudit({ actorId: user.id, action: "member.signed_out_everywhere", entityType: "user", entityId: userId })

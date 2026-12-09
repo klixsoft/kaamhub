@@ -1,7 +1,6 @@
 import "server-only"
 import { randomUUID } from "node:crypto"
 import { eq } from "drizzle-orm"
-import type { SystemRole } from "@/config/roles"
 import { hashPassword } from "@/server/auth/password"
 import { revokeUserSessions } from "@/server/auth/session-store"
 import { db } from "@/server/db"
@@ -12,7 +11,7 @@ import { sendPasswordEmail } from "@/server/modules/auth/service"
 interface NewAccount {
   name: string
   email: string
-  role: SystemRole
+  roleId: string
   password?: string
   accessExpiresAt?: Date | null
 }
@@ -28,7 +27,7 @@ export async function createAccount(input: NewAccount): Promise<{ id: string }> 
       id: randomUUID(),
       name: input.name,
       email,
-      role: input.role,
+      roleId: input.roleId,
       status: "active",
       accessExpiresAt: input.accessExpiresAt ?? null,
       passwordHash: input.password ? await hashPassword(input.password) : null,

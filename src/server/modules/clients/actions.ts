@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { after } from "next/server"
 import { z } from "zod"
 import { db } from "@/server/db"
+import { builtInRoleId } from "@/server/modules/roles/queries"
 import { clientContacts, clients, users } from "@/server/db/schema"
 import { action, formAction } from "@/server/lib/action"
 import { notFoundError } from "@/server/lib/errors"
@@ -48,7 +49,7 @@ export const addClientContact = formAction({
     const client = await db.query.clients.findFirst({ where: (table, { eq: equals }) => equals(table.id, clientId), columns: { id: true } })
     if (!client) throw notFoundError("Client")
 
-    const account = await createAccount({ name, email, role: "client" })
+    const account = await createAccount({ name, email, roleId: await builtInRoleId("client") })
     await db.insert(clientContacts).values({ clientId, userId: account.id, jobTitle: jobTitle ?? null })
     after(async () => {
       try {

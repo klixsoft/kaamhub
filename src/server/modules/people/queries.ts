@@ -1,11 +1,12 @@
 import "server-only"
-import { and, asc, count, eq, ne, type SQL } from "drizzle-orm"
+import { and, asc, count, eq, ne, type SQL, sql } from "drizzle-orm"
 import { ENGAGEMENT_TYPE_LABELS, ENGAGEMENT_TYPES, USER_STATUS_LABELS, USER_STATUSES } from "@/config/domain"
-import { SYSTEM_ROLE_LABELS, SYSTEM_ROLES } from "@/config/roles"
+import type { RoleKind } from "@/config/roles"
 import { type Facet, type ListParams, type PageResult, toPageResult } from "@/lib/list-params"
 import { db } from "@/server/db"
-import { departments, designations, memberProfiles, users } from "@/server/db/schema"
+import { departments, designations, memberProfiles, roles, users } from "@/server/db/schema"
 import { facetCounts, filterIdsIn, filterIn, orderFrom, pageWindow, searchAcross, totalCount } from "@/server/lib/query"
+import { internalUser } from "@/server/modules/roles/queries"
 
 export const MEMBER_LIST_CONFIG = {
   filters: ["role", "status", "engagement", "department"] as const,
@@ -23,7 +24,8 @@ export interface MemberRow {
   name: string
   email: string
   image: string | null
-  role: (typeof SYSTEM_ROLES)[number]
+  roleName: string
+  roleKind: RoleKind
   status: (typeof USER_STATUSES)[number]
   engagementType: (typeof ENGAGEMENT_TYPES)[number] | null
   employeeCode: string | null
@@ -33,14 +35,12 @@ export interface MemberRow {
   accessExpiresAt: Date | null
 }
 
-const internalUser = ne(users.role, "client")
-
 function memberConditions(params: MemberListParams, exclude?: keyof MemberListParams["filters"]): SQL | undefined {
   const { filters } = params
   return and(
     internalUser,
     searchAcross(params.q, [users.name, users.email, memberProfiles.employeeCode]),
-    exclude === "role" ? undefined : filterIn(users.role, filters.role, SYSTEM_ROLES),
+    exclude === "role" ? undefined : filterIdsIn(users.roleId, filters.role),
     exclude === "status" ? undefined : filterIn(users.status, filters.status, USER_STATUSES),
     exclude === "engagement" ? undefined : filterIn(memberProfiles.engagementType, filters.engagement, ENGAGEMENT_TYPES),
     exclude === "department" ? undefined : filterIdsIn(memberProfiles.departmentId, filters.department),
@@ -61,7 +61,8 @@ export async function listMembers(params: MemberListParams): Promise<PageResult<
       name: users.name,
       email: users.email,
       image: users.image,
-      role: users.role,
+      roleName: roles.name,
+      roleKind: roles.kind,
       status: users.status,
       engagementType: memberProfiles.engagementType,
       employeeCode: memberProfiles.employeeCode,
@@ -72,6 +73,7 @@ export async function listMembers(params: MemberListParams): Promise<PageResult<
       total: totalCount,
     })
     .from(users)
+    .innerJoin(roles, eq(roles.id, users.roleId))
     .leftJoin(memberProfiles, eq(memberProfiles.userId, users.id))
     .leftJoin(departments, eq(departments.id, memberProfiles.departmentId))
     .leftJoin(designations, eq(designations.id, memberProfiles.designationId))
@@ -92,7 +94,18 @@ export async function listMembers(params: MemberListParams): Promise<PageResult<
 
 export async function memberFacets(params: MemberListParams): Promise<Facet[]> {
   const [roleCounts, statusCounts, engagementCounts, departmentCounts] = await Promise.all([
-    baseMemberQuery({ value: users.role, count: count() }).where(memberConditions(params, "role")).groupBy(users.role),
+    db
+      .select({
+        value: roles.id,
+        label: roles.name,
+        count: sql<number>`cast(count(${users.id}) filter (where ${memberConditions(params, "role") ?? sql`true`}) as integer)`,
+      })
+      .from(roles)
+      .leftJoin(users, eq(users.roleId, roles.id))
+      .leftJoin(memberProfiles, eq(memberProfiles.userId, users.id))
+      .where(ne(roles.kind, "client"))
+      .groupBy(roles.id, roles.name)
+      .orderBy(asc(roles.name)),
     baseMemberQuery({ value: users.status, count: count() }).where(memberConditions(params, "status")).groupBy(users.status),
     baseMemberQuery({ value: memberProfiles.engagementType, count: count() })
       .where(memberConditions(params, "engagement"))
@@ -106,13 +119,11 @@ export async function memberFacets(params: MemberListParams): Promise<Facet[]> {
       .orderBy(asc(departments.name)),
   ])
 
-  const roles = facetCounts(roleCounts)
   const statuses = facetCounts(statusCounts)
   const engagements = facetCounts(engagementCounts)
-  const internalRoles = SYSTEM_ROLES.filter((role) => role !== "client")
 
   const facets: Facet[] = [
-    { key: "role", title: "Role", options: internalRoles.map((role) => ({ value: role, label: SYSTEM_ROLE_LABELS[role], count: roles.get(role) ?? 0 })) },
+    { key: "role", title: "Role", options: roleCounts.map((row) => ({ value: row.value, label: row.label, count: row.count })) },
     {
       key: "engagement",
       title: "Engagement",
@@ -132,20 +143,20 @@ export async function memberFacets(params: MemberListParams): Promise<Facet[]> {
 }
 
 export async function getMember(userId: string) {
-  return db.query.users.findFirst({
-    where: (table, { and: both, eq: equals, ne: notEquals }) => both(equals(table.id, userId), notEquals(table.role, "client")),
+  const member = await db.query.users.findFirst({
+    where: (table, { eq: equals }) => equals(table.id, userId),
     columns: {
       id: true,
       name: true,
       email: true,
       image: true,
-      role: true,
       status: true,
       accessExpiresAt: true,
       githubUsername: true,
       createdAt: true,
     },
     with: {
+      role: { columns: { id: true, name: true, kind: true, permissions: true } },
       profile: {
         with: {
           department: { columns: { id: true, name: true } },
@@ -155,6 +166,7 @@ export async function getMember(userId: string) {
       },
     },
   })
+  return member && member.role.kind !== "client" ? member : null
 }
 
 export type MemberDetail = NonNullable<Awaited<ReturnType<typeof getMember>>>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 import { createSession } from "@/server/auth/session-store"
 import { db } from "@/server/db"
+import { builtInRoleId } from "@/server/modules/roles/queries"
 import { appSettings } from "@/server/db/schema"
 import { AppError } from "@/server/lib/errors"
 import { logger } from "@/server/lib/logger"
@@ -37,7 +38,7 @@ export async function completeSetup(_previous: unknown, formData: FormData): Pro
       .returning({ key: appSettings.key })
     if (!claimed) throw new AppError("Setup has already been completed.", "CONFLICT")
 
-    const account = await createAccount({ name: parsed.data.name, email: parsed.data.email, password: parsed.data.password, role: "super_admin" })
+    const account = await createAccount({ name: parsed.data.name, email: parsed.data.email, password: parsed.data.password, roleId: await builtInRoleId("super_admin") })
     await saveSettings("general", { ...SETTINGS_DEFAULTS.general, companyName: parsed.data.companyName })
     await setSessionCookies(await createSession(account.id, await requestMeta()))
   } catch (error) {

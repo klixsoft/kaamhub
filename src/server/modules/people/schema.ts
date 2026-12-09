@@ -1,6 +1,5 @@
 import { z } from "zod"
 import { ENGAGEMENT_TYPES } from "@/config/domain"
-import { SYSTEM_ROLES } from "@/config/roles"
 import { passwordProblem } from "@/lib/password-policy"
 
 export const passwordSchema = z.string().superRefine((value, context) => {
@@ -34,7 +33,7 @@ export const memberSchema = z
   .object({
     name: z.string().trim().min(2, "Enter the full name").max(120),
     email: z.email("Enter a valid email address").max(254),
-    role: z.enum(SYSTEM_ROLES).exclude(["client"]),
+    roleId: z.uuid("Choose a role"),
     engagementType: z.enum(ENGAGEMENT_TYPES),
     employeeCode: optionalText(40),
     phone: optionalText(40),
@@ -48,9 +47,6 @@ export const memberSchema = z
   .superRefine((value, context) => {
     if (value.joinedOn && value.engagementEndsOn && value.engagementEndsOn < value.joinedOn) {
       context.addIssue({ code: "custom", path: ["engagementEndsOn"], message: "End date must be after the joining date" })
-    }
-    if (value.role === "freelancer" && value.engagementType !== "freelancer") {
-      context.addIssue({ code: "custom", path: ["engagementType"], message: "Freelancers must use the Freelancer engagement type" })
     }
   })
 
