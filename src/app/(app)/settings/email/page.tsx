@@ -17,7 +17,7 @@ async function EmailSettingsContent() {
 
 export default function EmailSettingsPage() {
   return (
-    <PageHeader title="Email" subtitle="How KaamHub sends invitations, password resets, invoices and reminders." className="max-w-4xl">
+    <PageHeader title="Email" subtitle="How Nexus sends invitations, password resets, invoices and reminders." className="max-w-4xl">
       <Card>
         <CardHeader>
           <CardTitle>SMTP server</CardTitle>

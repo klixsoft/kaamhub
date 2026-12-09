@@ -7,7 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: { default: "KaamHub", template: "%s · KaamHub" },
+  title: { default: "Nexus", template: "%s · Nexus" },
   description: "Projects, people, clients and GitHub access in one place.",
   robots: { index: false, follow: false },
 }

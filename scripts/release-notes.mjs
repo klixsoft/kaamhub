@@ -41,7 +41,7 @@ async function githubLogins(commits) {
     if (logins.has(commit.email)) continue
     try {
       const response = await fetch(`https://api.github.com/repos/${repository}/commits/${commit.sha}`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "kaamhub-release-notes" },
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "nexus-release-notes" },
       })
       if (!response.ok) continue
       const body = await response.json()

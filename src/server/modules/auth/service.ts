@@ -83,7 +83,7 @@ export async function sendPasswordEmail(userId: string, purpose: PasswordTokenPu
     purpose === "invite"
       ? {
           subject: `You're invited to ${companyName}`,
-          text: `Hello ${user.name},\n\nYou have been invited to ${companyName} on KaamHub. Use the link below to choose your password. The link expires in 7 days.\n\n${url}\n\nIf you did not expect this email, you can ignore it.`,
+          text: `Hello ${user.name},\n\nYou have been invited to ${companyName} on Nexus. Use the link below to choose your password. The link expires in 7 days.\n\n${url}\n\nIf you did not expect this email, you can ignore it.`,
         }
       : {
           subject: "Reset your password",

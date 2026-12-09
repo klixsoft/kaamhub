@@ -36,7 +36,7 @@ export const sendTestEmail = action({
     if (!config) throw new AppError("Save the email settings first.")
     try {
       await verifyEmailConfig(config)
-      await sendMail({ to, subject: "KaamHub test email", text: "Your email settings work. KaamHub can now send invitations, password resets, invoices and reminders." })
+      await sendMail({ to, subject: "Nexus test email", text: "Your email settings work. Nexus can now send invitations, password resets, invoices and reminders." })
     } catch (error) {
       logger.warn("Test email failed", { error })
       const reason = error instanceof Error ? error.message.slice(0, 200) : "Unknown error"

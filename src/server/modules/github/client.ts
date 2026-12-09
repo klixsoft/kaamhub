@@ -24,7 +24,7 @@ export async function getInstallationClient(): Promise<{ octokit: Octokit; org: 
       octokit: new Octokit({
         authStrategy: createAppAuth,
         auth: { appId: config.appId, privateKey: config.privateKey, installationId: config.installationId },
-        userAgent: "kaamhub",
+        userAgent: "nexus",
       }),
     }
   }
@@ -38,7 +38,7 @@ export interface GithubIdentity {
 
 export async function fetchGithubIdentity(accessToken: string): Promise<GithubIdentity | null> {
   const response = await fetch("https://api.github.com/user", {
-    headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/vnd.github+json", "User-Agent": "kaamhub" },
+    headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/vnd.github+json", "User-Agent": "nexus" },
     cache: "no-store",
   })
   if (!response.ok) return null

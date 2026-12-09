@@ -41,7 +41,7 @@ export async function exchangeGithubCode(code: string): Promise<string | null> {
   if (!config) return null
   const response = await fetch("https://github.com/login/oauth/access_token", {
     method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json", "User-Agent": "kaamhub" },
+    headers: { Accept: "application/json", "Content-Type": "application/json", "User-Agent": "nexus" },
     body: JSON.stringify({ client_id: config.clientId, client_secret: config.clientSecret, code, redirect_uri: githubCallbackUrl() }),
     cache: "no-store",
   })

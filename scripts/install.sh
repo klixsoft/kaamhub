@@ -19,7 +19,7 @@ ask() {
 }
 
 [ "$(id -u)" -eq 0 ] || fail "Run this script as root, for example: curl -fsSL ${INSTALL_URL} | sudo bash"
-[ "$(uname -s)" = "Linux" ] || fail "KaamHub can only be installed on Linux servers."
+[ "$(uname -s)" = "Linux" ] || fail "Nexus can only be installed on Linux servers."
 command -v curl > /dev/null || fail "curl is required."
 
 if ! command -v docker > /dev/null; then
@@ -29,10 +29,10 @@ fi
 docker compose version > /dev/null 2>&1 || fail "The Docker Compose plugin is missing. Install docker-compose-plugin and run the script again."
 
 if [ -f "${INSTALL_DIR}/.env" ]; then
-  fail "${INSTALL_DIR}/.env already exists. KaamHub looks installed; update it from the System page or with: cd ${INSTALL_DIR} && docker compose pull && docker compose up -d"
+  fail "${INSTALL_DIR}/.env already exists. Nexus looks installed; update it from the System page or with: cd ${INSTALL_DIR} && docker compose pull && docker compose up -d"
 fi
 
-DOMAIN="$(ask "Domain for KaamHub (DNS must already point to this server, leave empty to skip HTTPS)")"
+DOMAIN="$(ask "Domain for Nexus (DNS must already point to this server, leave empty to skip HTTPS)")"
 if [ -n "$DOMAIN" ]; then
   APP_URL="https://${DOMAIN}"
   PROFILES="https"
@@ -42,7 +42,7 @@ else
   PROFILES=""
 fi
 
-info "Downloading KaamHub into ${INSTALL_DIR}"
+info "Downloading Nexus into ${INSTALL_DIR}"
 mkdir -p "$INSTALL_DIR"
 cd "$INSTALL_DIR"
 curl -fsSL "${RAW_URL}/docker-compose.yml" -o docker-compose.yml
@@ -67,18 +67,18 @@ SESSION_SECRET=$(secret 64)
 ENCRYPTION_KEY=$(od -An -tx1 -N32 /dev/urandom | tr -d " \n")
 ENV
 
-info "Starting KaamHub"
+info "Starting Nexus"
 docker compose pull
 docker compose up -d
 
-info "Waiting for KaamHub to become healthy"
+info "Waiting for Nexus to become healthy"
 for _ in $(seq 1 60); do
   if docker compose exec -T app wget -qO- http://127.0.0.1:3000/api/health > /dev/null 2>&1; then
-    printf '\n\033[1;32mKaamHub is running.\033[0m\n'
+    printf '\n\033[1;32mNexus is running.\033[0m\n'
     printf 'Open %s/setup to create the first administrator.\n' "$APP_URL"
     printf 'Then set up email under Email in the sidebar. Server settings are in %s/.env.\n' "$INSTALL_DIR"
     exit 0
   fi
   sleep 5
 done
-fail "KaamHub did not become healthy in time. Check the logs with: cd ${INSTALL_DIR} && docker compose logs app"
+fail "Nexus did not become healthy in time. Check the logs with: cd ${INSTALL_DIR} && docker compose logs app"

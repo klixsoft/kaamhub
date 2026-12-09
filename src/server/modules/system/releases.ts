@@ -29,7 +29,7 @@ async function fetchLatestRelease(repository: string): Promise<ReleaseInfo | nul
   cacheLife({ stale: 300, revalidate: 900, expire: 3600 })
 
   const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "kaamhub-updater" },
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "nexus-updater" },
   })
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`GitHub releases request failed with ${response.status}`)

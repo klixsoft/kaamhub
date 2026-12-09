@@ -45,7 +45,7 @@ export async function notify(recipientIds: Iterable<string>, input: Notification
         await sendMail({
           to: recipient.email,
           subject: input.title,
-          text: [`Hello ${recipient.name},`, "", input.title, input.body ? `\n${input.body}` : "", "", `Open it in KaamHub: ${env.APP_URL}${input.url}`].join("\n"),
+          text: [`Hello ${recipient.name},`, "", input.title, input.body ? `\n${input.body}` : "", "", `Open it in Nexus: ${env.APP_URL}${input.url}`].join("\n"),
         })
       } catch (error) {
         logger.error("Failed to send notification email", { error, userId: recipient.id, kind: input.kind })

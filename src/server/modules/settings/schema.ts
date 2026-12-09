@@ -142,7 +142,7 @@ export type BrandingSettings = z.infer<typeof brandingSettingsSchema>
 
 export const SETTINGS_DEFAULTS = {
   modules: DEFAULT_MODULES,
-  general: { companyName: "KaamHub", projectCodePrefix: "" } satisfies GeneralSettings,
+  general: { companyName: "Nexus", projectCodePrefix: "" } satisfies GeneralSettings,
   billing: {
     legalName: "",
     taxNumber: "",

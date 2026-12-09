@@ -61,7 +61,7 @@ export async function probeUrl(rawUrl: string): Promise<HealthResult> {
       redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { "User-Agent": "KaamHub uptime check" },
+      headers: { "User-Agent": "Nexus uptime check" },
     })
     await response.body?.cancel()
     return {
