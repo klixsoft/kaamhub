@@ -3,6 +3,8 @@
 import {
   BriefcaseIcon,
   Building2Icon,
+  CalendarCheck2Icon,
+  CalendarDaysIcon,
   ClockIcon,
   FileSignatureIcon,
   GitBranchIcon,
@@ -32,6 +34,8 @@ import type { NavIcon, NavSection } from "@/config/navigation"
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboardIcon,
+  leave: CalendarDaysIcon,
+  attendance: CalendarCheck2Icon,
   projects: BriefcaseIcon,
   timesheets: ClockIcon,
   invoices: ReceiptTextIcon,

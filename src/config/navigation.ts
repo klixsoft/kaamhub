@@ -1,7 +1,7 @@
 import type { ModuleKey, ModuleState } from "./modules"
 import { hasPermission, type Permission, type RoleGrant } from "./roles"
 
-export const NAV_ICONS = ["dashboard", "projects", "timesheets", "invoices", "services", "people", "letters", "clients", "settings", "billing", "email", "github", "system", "roles"] as const
+export const NAV_ICONS = ["dashboard", "projects", "timesheets", "invoices", "services", "people", "letters", "clients", "settings", "billing", "email", "github", "system", "roles", "leave", "attendance"] as const
 export type NavIcon = (typeof NAV_ICONS)[number]
 
 export interface NavItem {
@@ -32,6 +32,8 @@ const NAVIGATION: NavSection[] = [
     label: "Team",
     items: [
       { title: "People", href: "/people", icon: "people", permission: "people:read" },
+      { title: "Leave", href: "/leave", icon: "leave", permission: "dashboard:view", module: "leave" },
+      { title: "Attendance", href: "/attendance", icon: "attendance", permission: "dashboard:view", module: "leave" },
       { title: "Letters", href: "/letters", icon: "letters", permission: "letters:manage" },
     ],
   },
