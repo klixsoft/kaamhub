@@ -2,6 +2,7 @@
 
 import {
   BriefcaseIcon,
+  CalendarDaysIcon,
   ClockIcon,
   FileSignatureIcon,
   FileTextIcon,
@@ -33,6 +34,7 @@ export const SECTION_NAV_ICONS = [
   "profile",
   "work",
   "letters",
+  "leave",
   "access",
 ] as const
 export type SectionNavIcon = (typeof SECTION_NAV_ICONS)[number]
@@ -50,6 +52,7 @@ const ICONS: Record<SectionNavIcon, LucideIcon> = {
   profile: UserIcon,
   work: BriefcaseIcon,
   letters: FileSignatureIcon,
+  leave: CalendarDaysIcon,
   access: ShieldCheckIcon,
 }
 

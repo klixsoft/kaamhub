@@ -12,6 +12,7 @@ function navigationFor(base: string, context: MemberContext): SectionNavItem[] {
     ...(context.canEdit ? [{ href: `${base}/details`, label: "Details", icon: "profile" } as const] : []),
     { href: `${base}/work`, label: "Projects and cards", icon: "work" },
     ...(context.canViewTime ? [{ href: `${base}/time`, label: "Time", icon: "time" } as const] : []),
+    ...(context.canViewLeave ? [{ href: `${base}/leave`, label: "Leave and attendance", icon: "leave" } as const] : []),
     ...(context.canViewLetters ? [{ href: `${base}/letters`, label: "Letters", icon: "letters" } as const] : []),
     ...(context.canEdit || context.canViewRecord ? [{ href: `${base}/access`, label: "Access and record", icon: "access" } as const] : []),
   ]
