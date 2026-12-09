@@ -87,7 +87,7 @@ export const updateMember = formAction({
     if (target.role !== input.role) after(() => syncUserGithubAccess(userId))
     await recordAudit({ actorId: user.id, action: "member.updated", entityType: "user", entityId: userId })
     revalidatePath("/people")
-    revalidatePath(`/people/${userId}`)
+    revalidatePath(`/people/${userId}`, "layout")
     return { id: userId }
   },
 })
@@ -107,7 +107,7 @@ export const setMemberStatus = action({
 
     await recordAudit({ actorId: user.id, action: `member.${status === "active" ? "activated" : "deactivated"}`, entityType: "user", entityId: userId })
     revalidatePath("/people")
-    revalidatePath(`/people/${userId}`)
+    revalidatePath(`/people/${userId}`, "layout")
     return undefined
   },
 })
@@ -124,6 +124,22 @@ export const resendInvitation = action({
     if (target.status !== "active") throw new AppError("Activate this account before sending an invitation.")
     await sendInvitation(userId)
     await recordAudit({ actorId: user.id, action: "member.invitation_sent", entityType: "user", entityId: userId })
+    return undefined
+  },
+})
+
+export const endMemberSessions = action({
+  schema: z.object({ userId: z.string().min(1) }),
+  permission: "people:write",
+  handler: async ({ userId }, { user }) => {
+    if (userId === user.id) throw new AppError("Use your profile to sign out your own devices.", "FORBIDDEN")
+    const target = await db.query.users.findFirst({ where: (table, { eq: equals }) => equals(table.id, userId), columns: { role: true } })
+    if (!target) throw notFoundError("Member")
+    if (!isAssignableRole(user.role, target.role)) throw forbiddenError()
+
+    await revokeAllSessions(userId)
+    await recordAudit({ actorId: user.id, action: "member.signed_out_everywhere", entityType: "user", entityId: userId })
+    revalidatePath(`/people/${userId}`, "layout")
     return undefined
   },
 })

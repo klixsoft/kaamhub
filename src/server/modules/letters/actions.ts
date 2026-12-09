@@ -24,7 +24,7 @@ import { companyValues, currentLayout, recipientValues } from "./values"
 function revalidateLetters(recipientId?: string) {
   revalidatePath("/letters", "layout")
   revalidatePath("/profile")
-  if (recipientId) revalidatePath(`/people/${recipientId}`)
+  if (recipientId) revalidatePath(`/people/${recipientId}`, "layout")
 }
 
 async function assertUniqueName(name: string, exceptId?: string) {
