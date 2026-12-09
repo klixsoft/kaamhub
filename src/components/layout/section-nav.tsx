@@ -1,7 +1,9 @@
 "use client"
 
 import {
+  BriefcaseIcon,
   ClockIcon,
+  FileSignatureIcon,
   FileTextIcon,
   GitBranchIcon,
   GlobeIcon,
@@ -10,16 +12,32 @@ import {
   LifeBuoyIcon,
   type LucideIcon,
   SettingsIcon,
+  ShieldCheckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
-export const PROJECT_NAV_ICONS = ["overview", "board", "requests", "documents", "time", "team", "environments", "repositories", "settings"] as const
-export type ProjectNavIcon = (typeof PROJECT_NAV_ICONS)[number]
+export const SECTION_NAV_ICONS = [
+  "overview",
+  "board",
+  "requests",
+  "documents",
+  "time",
+  "team",
+  "environments",
+  "repositories",
+  "settings",
+  "profile",
+  "work",
+  "letters",
+  "access",
+] as const
+export type SectionNavIcon = (typeof SECTION_NAV_ICONS)[number]
 
-const ICONS: Record<ProjectNavIcon, LucideIcon> = {
+const ICONS: Record<SectionNavIcon, LucideIcon> = {
   overview: LayoutDashboardIcon,
   board: KanbanSquareIcon,
   requests: LifeBuoyIcon,
@@ -29,19 +47,23 @@ const ICONS: Record<ProjectNavIcon, LucideIcon> = {
   environments: GlobeIcon,
   repositories: GitBranchIcon,
   settings: SettingsIcon,
+  profile: UserIcon,
+  work: BriefcaseIcon,
+  letters: FileSignatureIcon,
+  access: ShieldCheckIcon,
 }
 
-export interface ProjectNavItem {
+export interface SectionNavItem {
   href: string
   label: string
-  icon: ProjectNavIcon
+  icon: SectionNavIcon
   exact?: boolean
 }
 
-export function ProjectNav({ items }: { items: ProjectNavItem[] }) {
+export function SectionNav({ label, items }: { label: string; items: SectionNavItem[] }) {
   const pathname = usePathname()
   return (
-    <nav aria-label="Project sections" className="-mx-1 flex gap-1 overflow-x-auto pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:pb-0">
+    <nav aria-label={label} className="-mx-1 flex gap-1 overflow-x-auto pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:pb-0">
       {items.map((item) => {
         const Icon = ICONS[item.icon]
         const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
